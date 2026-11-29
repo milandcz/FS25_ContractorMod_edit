@@ -257,7 +257,7 @@ function ContractorMod:initFromParameters()
     if fileExists(xmlFilePath) then
       xml = XMLFile.load('ContractorMod', xmlFilePath, ContractorMod.xmlSchema)
     elseif modDirectory and ContractorMod.xmlSchema ~= nil then
-      xml = XMLFile.loadIfExists('ContractorMod', modDirectory .. "/ContractorMod.xml", ContractorMod.xmlSchema)
+      xml = XMLFile.loadIfExists('ContractorMod', Utils.getFilename("ContractorMod.xml", modDirectory), ContractorMod.xmlSchema)
       if xml == nil then
         return false
       end
@@ -323,7 +323,7 @@ function ContractorMod:CopyContractorModXML()
       local xmlFile
       if not fileExists(xmlFilePath) and modDirectory then
         if ContractorMod.debug then print("ContractorMod:CopyContractorModXML_2") end
-        local xmlSourceFilePath = modDirectory .. "/ContractorMod.xml"
+        local xmlSourceFilePath = Utils.getFilename("ContractorMod.xml", modDirectory)
         local ok, xmlSourceFile = pcall(loadXMLFile, 'ContractorMod', xmlSourceFilePath)
         if ok and xmlSourceFile ~= nil and xmlSourceFile ~= 0 then
           if ContractorMod.debug then print("ContractorMod:CopyContractorModXML_3") end
@@ -644,7 +644,7 @@ function ContractorMod:getCharacterPool(xml)
       xml = XMLFile.loadIfExists('ContractorMod', modSettingsDir .. "/ContractorMod.xml", ContractorMod.xmlSchema)
     end
     if xml == nil and modDirectory then
-      xml = XMLFile.loadIfExists('ContractorMod', modDirectory .. "/ContractorMod.xml", ContractorMod.xmlSchema)
+      xml = XMLFile.loadIfExists('ContractorMod', Utils.getFilename("ContractorMod.xml", modDirectory), ContractorMod.xmlSchema)
     end
     ownsXml = xml ~= nil
   end
