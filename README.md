@@ -1,5 +1,9 @@
 MY UPDATE
 -------------
+29-NOV-2026 - v0.3.0.0
+
+New savegames start with a single worker: the player character (#1), which cannot be fired (its Fire button is hidden and firing it is refused). ContractorMod.xml now defines a pool of 10 characters (Ivan and Julia added, numWorkers default is 1); in-game hiring picks a random not-yet-used character from this xml pool - each character at most once - keeping its xml name. Firing a worker now asks for confirmation (Yes/No dialog) first. Fixed on FS25: modSettings dir resolution (getUserProfileAppPath()/modSettings/<modName>) and ContractorMod.xml copy/read paths (a double slash broke reading the file from the mod zip), so the xml defaults and the hiring pool load correctly.
+
 24-NOV-2026 - v0.2.1.0
 
 Fixed interrupting assigned work when leaving a vehicle driven by a worker as AutoDrive/CoursePlay/FollowMe/classic AI jobs are stopped. The ContractorMod tab now shows the state only for the system that is actually driving and the remaining time for CP and AD.
@@ -17,7 +21,7 @@ ORIGINAL TEXT
 -------------
 This mod enable simulating a defined number of characters you control one by one during a solo game.
 
-By default, 4 characters are available Alex, Brenda, Chris and David.
+By default, a new savegame starts with 1 character (the player character). Up to 10 characters can be hired in-game; they are picked randomly from the pool of 10 characters defined in ContractorMod.xml.
 At first loading of a map, they are located at the Career starting point.
 When saving the game, characters location and vehicle is saved so they will be restored when next loading the game.
 So you will be able to continue your game exactly as you left it.
@@ -31,11 +35,11 @@ This mod is compatible with CoursePlay and FollowMe mods.
 So, for example, when using FollowMe, one character will be the Leader and another one the Follower.
 Characters can be seen on the minimap when activating default category (the last one represented by a house) in the map overview screen and you can also deactivate/activate characters from this view.
 
-TO FIX: Name, gender, color, body, hair, accessories and number of characters can be changed in ContractorMod.xml file located in modSettings directory for new games.
-Once a game has been saved, they can be changed in ContractorMod.xml file present in related savegame folder.
+Name, gender, color, body, hair, accessories, the pool of characters and the initial number of workers (numWorkers) can be changed in ContractorMod.xml located in the modSettings directory (the file is copied there from the mod on first start) for new games.
+Once a game has been saved, the active workers can be changed in ContractorMod.xml file present in the related savegame folder.
 TO IMPLEMENT: ContractorMod.xml file also contains configuration for passengers for mods vehicles. You can add your own mods here.
 
 
 IN-GAME SETTINGS TAB
 ---------------------
-The in-game menu (Esc/Enter during a running game) has a ContractorMod tab where the number of workers can be changed in real time (min 1, max 10): hire and fire workers, rename them, see their location (coordinates or vehicle), state (CoursePlay course / AutoDrive task / AI job / driving / on foot), remaining time, and switch to them or fire them. A hired worker spawns next to the active character; a worker inside a vehicle cannot be fired.
+The in-game menu (Esc/Enter during a running game) has a ContractorMod tab where the number of workers can be changed in real time (min 1, max 10): hire and fire workers, rename them, see their location (coordinates or vehicle), state (CoursePlay course / AutoDrive task / AI job / driving / on foot), remaining time, and switch to them or fire them. A hired worker spawns next to the active character; a worker inside a vehicle cannot be fired. Firing asks for confirmation first, and worker #1 (the player character) cannot be fired at all. Hired workers are random unused characters from the ContractorMod.xml pool and keep their xml names.
