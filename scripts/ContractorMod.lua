@@ -10,6 +10,16 @@ local modSettingsDir = g_modSettingsDirectory
 if modSettingsDir == nil and modName ~= nil then
   modSettingsDir = getUserProfileAppPath() .. "modSettings/" .. modName
 end
+
+-- @doc Build a file path inside a directory, avoiding a double slash
+-- (g_currentModDirectory already ends with "/", and a double slash breaks resolving files inside the mod zip)
+local function cmFilePath(filename, baseDir)
+  local dir = baseDir or modDirectory or ""
+  if dir ~= "" and string.sub(dir, -1) ~= "/" and string.sub(dir, -1) ~= "\\" then
+    dir = dir .. "/"
+  end
+  return dir .. filename
+end
 local ContractorMod_mt = Class(ContractorMod)
 
 function ContractorMod:new(mission, i18n, inputBinding, gui, soundManager, modDirectory, modName)
@@ -252,12 +262,12 @@ function ContractorMod:initFromParameters()
   -- Copy ContractorMod.xml from zip to modSettings dir
   ContractorMod:CopyContractorModXML()
   if modSettingsDir then
-    local xmlFilePath = modSettingsDir .. "/ContractorMod.xml"
+    local xmlFilePath = cmFilePath("ContractorMod.xml", modSettingsDir)
     local xmlFile;
     if fileExists(xmlFilePath) then
       xml = XMLFile.load('ContractorMod', xmlFilePath, ContractorMod.xmlSchema)
     elseif modDirectory and ContractorMod.xmlSchema ~= nil then
-      xml = XMLFile.loadIfExists('ContractorMod', Utils.getFilename("ContractorMod.xml", modDirectory), ContractorMod.xmlSchema)
+      xml = XMLFile.loadIfExists('ContractorMod', cmFilePath("ContractorMod.xml"), ContractorMod.xmlSchema)
       if xml == nil then
         return false
       end
@@ -318,12 +328,12 @@ function ContractorMod:CopyContractorModXML()
   if ContractorMod.debug then print("ContractorMod:CopyContractorModXML") end
   if g_currentMission ~= nil and g_currentMission:getIsServer() then
     if modSettingsDir then
-      local xmlFilePath = modSettingsDir.."/ContractorMod.xml"
+      local xmlFilePath = cmFilePath("ContractorMod.xml", modSettingsDir)
       if ContractorMod.debug then print("ContractorMod:CopyContractorModXML_1") end
       local xmlFile
       if not fileExists(xmlFilePath) and modDirectory then
         if ContractorMod.debug then print("ContractorMod:CopyContractorModXML_2") end
-        local xmlSourceFilePath = Utils.getFilename("ContractorMod.xml", modDirectory)
+        local xmlSourceFilePath = cmFilePath("ContractorMod.xml")
         local ok, xmlSourceFile = pcall(loadXMLFile, 'ContractorMod', xmlSourceFilePath)
         if ok and xmlSourceFile ~= nil and xmlSourceFile ~= 0 then
           if ContractorMod.debug then print("ContractorMod:CopyContractorModXML_3") end
@@ -639,12 +649,21 @@ function ContractorMod:getCharacterPool(xml)
   end
   ContractorMod.characterPool = {}
   local ownsXml = false
+  local sourcePath = nil
   if xml == nil and ContractorMod.xmlSchema ~= nil then
     if modSettingsDir then
-      xml = XMLFile.loadIfExists('ContractorMod', modSettingsDir .. "/ContractorMod.xml", ContractorMod.xmlSchema)
+      local settingsPath = cmFilePath("ContractorMod.xml", modSettingsDir)
+      xml = XMLFile.loadIfExists('ContractorMod', settingsPath, ContractorMod.xmlSchema)
+      if xml ~= nil then
+        sourcePath = settingsPath
+      end
     end
     if xml == nil and modDirectory then
-      xml = XMLFile.loadIfExists('ContractorMod', Utils.getFilename("ContractorMod.xml", modDirectory), ContractorMod.xmlSchema)
+      local modPath = cmFilePath("ContractorMod.xml")
+      xml = XMLFile.loadIfExists('ContractorMod', modPath, ContractorMod.xmlSchema)
+      if xml ~= nil then
+        sourcePath = modPath
+      end
     end
     ownsXml = xml ~= nil
   end
@@ -662,6 +681,7 @@ function ContractorMod:getCharacterPool(xml)
       xml:delete()
     end
   end
+  print("ContractorMod: character pool loaded, " .. #ContractorMod.characterPool .. " characters" .. (sourcePath ~= nil and (" from " .. sourcePath) or ""))
   return ContractorMod.characterPool
 end
 
