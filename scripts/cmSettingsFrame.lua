@@ -284,6 +284,14 @@ function ContractorModSettingsFrame:onClickFireWorker(workerIndex)
 end
 
 function ContractorModSettingsFrame:onClickHireWorker()
+  local frame = self
+  local popupShown = ContractorMod:showHireContractDialog(function(contractType, contractMonths)
+    ContractorMod:addWorker(contractType, contractMonths)
+    frame:updateWorkerRows()
+  end)
+  if popupShown then
+    return
+  end
   self.hireTypeIndex = 1
   self.hireDurationIndex = 1
   self:updateHirePanel()

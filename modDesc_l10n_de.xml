@@ -83,5 +83,8 @@
         <text name="ContractorMod_CANCEL" text="Cancel" />
         <text name="ContractorMod_CONTRACT_TYPE_LABEL" text="Contract type" />
         <text name="ContractorMod_SALARY_LABEL" text="Monthly salary: %s" />
+        <text name="ContractorMod_CONTRACT_ABBR_SHORT" text="K" />
+        <text name="ContractorMod_CONTRACT_ABBR_LONG" text="D" />
+        <text name="ContractorMod_CONTRACT_ABBR_INDEFINITE" text="N" />
     </texts>
 </l10n>

@@ -925,7 +925,7 @@ function ContractorMod:getWorkerContractText(worker)
     return g_i18n:getText("ContractorMod_CONTRACT_PLAYER")
   end
   local contractType = self:getContractType(worker)
-  local typeName = g_i18n:getText(contractType.nameKey)
+  local typeName = g_i18n:getText("ContractorMod_CONTRACT_ABBR_" .. string.upper(contractType.type))
   local salaryText = self:formatMoney(contractType.salary) .. "/" .. g_i18n:getText("ContractorMod_MONTH_ABBR")
   if worker.contractType == "indefinite" then
     if worker.noticeEndDay ~= nil then
@@ -991,6 +991,71 @@ function ContractorMod:getContractDurationText(months)
     text = text .. " (" .. self:getYearsText(months / 12) .. ")"
   end
   return text
+end
+
+-- Popup dialog for choosing contract type and length when hiring a worker.
+-- Returns true when the popup was opened, false when the caller should use a fallback UI.
+function ContractorMod:showHireContractDialog(onDone)
+  if type(onDone) ~= "function" then
+    return false
+  end
+  if MultiOptionDialog == nil or type(MultiOptionDialog.show) ~= "function" then
+    return false
+  end
+  local contractTypes = ContractorMod.CONTRACT_TYPES
+  local options = {}
+  for _, contractType in ipairs(contractTypes) do
+    table.insert(options, self:getContractOptionText(contractType))
+  end
+  local showDialog
+  if debug ~= nil and type(debug.getinfo) == "function" then
+    local info = debug.getinfo(MultiOptionDialog.show, "u")
+    if info ~= nil and info.nparams >= 5 and not info.isvararg then
+      showDialog = function(callback, title, message, opts)
+        MultiOptionDialog.show(callback, nil, title, message, opts)
+      end
+    end
+  end
+  if showDialog == nil then
+    local unpackFn = unpack or table.unpack
+    showDialog = function(callback, title, message, opts)
+      MultiOptionDialog.show(callback, nil, title, message, unpackFn(opts))
+    end
+  end
+  local resolveIndex = function(a, b, count)
+    local index = type(a) == "number" and a or b
+    if type(index) ~= "number" or index < 1 or index > count then
+      return nil
+    end
+    return index
+  end
+  local ok = pcall(function()
+    showDialog(function(a, b)
+      local index = resolveIndex(a, b, #contractTypes)
+      if index == nil then
+        return
+      end
+      local contractType = contractTypes[index]
+      local months = self:getContractDurationMonths(contractType)
+      if #months == 0 then
+        onDone(contractType.type, nil)
+        return
+      end
+      local monthOptions = {}
+      for _, m in ipairs(months) do
+        table.insert(monthOptions, self:getContractDurationText(m))
+      end
+      local durationMessage = string.format(g_i18n:getText("ContractorMod_HIRE_DURATION_MESSAGE"), self:formatMoney(contractType.salary))
+      pcall(showDialog, function(a2, b2)
+        local index2 = resolveIndex(a2, b2, #months)
+        if index2 == nil then
+          return
+        end
+        onDone(contractType.type, months[index2])
+      end, g_i18n:getText("ContractorMod_HIRE_DURATION_TITLE"), durationMessage, monthOptions)
+    end, g_i18n:getText("ContractorMod_HIRE_CONTRACT_TITLE"), g_i18n:getText("ContractorMod_HIRE_CONTRACT_MESSAGE"), options)
+  end)
+  return ok
 end
 
 function ContractorMod:addWorker(contractType, contractMonths)

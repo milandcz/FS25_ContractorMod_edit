@@ -85,5 +85,8 @@
         <text name="ContractorMod_CANCEL" text="Zrušit" />
         <text name="ContractorMod_CONTRACT_TYPE_LABEL" text="Typ smlouvy" />
         <text name="ContractorMod_SALARY_LABEL" text="Měsíční mzda: %s" />
+        <text name="ContractorMod_CONTRACT_ABBR_SHORT" text="K" />
+        <text name="ContractorMod_CONTRACT_ABBR_LONG" text="D" />
+        <text name="ContractorMod_CONTRACT_ABBR_INDEFINITE" text="N" />
     </texts>
 </l10n>

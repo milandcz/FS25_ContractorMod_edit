@@ -100,28 +100,28 @@
         <BoxLayout profile="cmWorkersLayout" id="workersLayout" flowDirection="vertical" numFlows="1">
             <Bitmap id="headerRowTemplate" profile="cmHeaderContainer" visible="false">
                 <Text profile="cmHeaderCell" position="8px 0px" size="240px 36px" text="$l10n_ContractorMod_COL_WORKER"/>
-                <Text profile="cmHeaderCell" position="256px 0px" size="280px 36px" text="$l10n_ContractorMod_LOCATION"/>
-                <Text profile="cmHeaderCell" position="544px 0px" size="220px 36px" text="$l10n_ContractorMod_STATE"/>
-                <Text profile="cmHeaderCell" position="772px 0px" size="232px 36px" text="$l10n_ContractorMod_COL_CONTRACT"/>
-                <Text profile="cmHeaderCellRight" position="-280px 0px" size="110px 36px" text="$l10n_ContractorMod_REMAINING"/>
-                <Text profile="cmHeaderCellRight" position="-8px 0px" size="272px 36px" text="$l10n_ContractorMod_COL_ACTIONS"/>
+                <Text profile="cmHeaderCell" position="256px 0px" size="240px 36px" text="$l10n_ContractorMod_LOCATION"/>
+                <Text profile="cmHeaderCell" position="504px 0px" size="200px 36px" text="$l10n_ContractorMod_STATE"/>
+                <Text profile="cmHeaderCell" position="712px 0px" size="290px 36px" text="$l10n_ContractorMod_COL_CONTRACT"/>
+                <Text profile="cmHeaderCellRight" position="-272px 0px" size="110px 36px" text="$l10n_ContractorMod_REMAINING"/>
+                <Text profile="cmHeaderCellRight" position="-8px 0px" size="264px 36px" text="$l10n_ContractorMod_COL_ACTIONS"/>
             </Bitmap>
             <Bitmap id="workerRowTemplateA" profile="cmWorkerRowA" visible="false">
                 <Button name="renameButton" profile="cmActionButton" position="8px 0px" size="240px 40px" text=""/>
-                <Text name="locationText" profile="cmRowText" position="256px 0px" size="280px 40px"/>
-                <Text name="stateText" profile="cmRowText" position="544px 0px" size="220px 40px"/>
-                <Text name="contractText" profile="cmRowText" position="772px 0px" size="232px 40px"/>
-                <Text name="remainingText" profile="cmRowTextRight" position="-280px 0px" size="110px 40px"/>
-                <Button name="switchButton" profile="cmActionButtonRight" position="-144px 0px" size="128px 40px" text="$l10n_ContractorMod_SWITCH"/>
+                <Text name="locationText" profile="cmRowText" position="256px 0px" size="240px 40px"/>
+                <Text name="stateText" profile="cmRowText" position="504px 0px" size="200px 40px"/>
+                <Text name="contractText" profile="cmRowText" position="712px 0px" size="290px 40px"/>
+                <Text name="remainingText" profile="cmRowTextRight" position="-272px 0px" size="110px 40px"/>
+                <Button name="switchButton" profile="cmActionButtonRight" position="-140px 0px" size="128px 40px" text="$l10n_ContractorMod_SWITCH"/>
                 <Button name="fireButton" profile="cmFireButton" position="-8px 0px" size="128px 40px" text="$l10n_ContractorMod_FIRE"/>
             </Bitmap>
             <Bitmap id="workerRowTemplateB" profile="cmWorkerRowB" visible="false">
                 <Button name="renameButton" profile="cmActionButton" position="8px 0px" size="240px 40px" text=""/>
-                <Text name="locationText" profile="cmRowText" position="256px 0px" size="280px 40px"/>
-                <Text name="stateText" profile="cmRowText" position="544px 0px" size="220px 40px"/>
-                <Text name="contractText" profile="cmRowText" position="772px 0px" size="232px 40px"/>
-                <Text name="remainingText" profile="cmRowTextRight" position="-280px 0px" size="110px 40px"/>
-                <Button name="switchButton" profile="cmActionButtonRight" position="-144px 0px" size="128px 40px" text="$l10n_ContractorMod_SWITCH"/>
+                <Text name="locationText" profile="cmRowText" position="256px 0px" size="240px 40px"/>
+                <Text name="stateText" profile="cmRowText" position="504px 0px" size="200px 40px"/>
+                <Text name="contractText" profile="cmRowText" position="712px 0px" size="290px 40px"/>
+                <Text name="remainingText" profile="cmRowTextRight" position="-272px 0px" size="110px 40px"/>
+                <Button name="switchButton" profile="cmActionButtonRight" position="-140px 0px" size="128px 40px" text="$l10n_ContractorMod_SWITCH"/>
                 <Button name="fireButton" profile="cmFireButton" position="-8px 0px" size="128px 40px" text="$l10n_ContractorMod_FIRE"/>
             </Bitmap>
             <Bitmap id="hireRowTemplate" profile="cmWorkerRow" visible="false">
