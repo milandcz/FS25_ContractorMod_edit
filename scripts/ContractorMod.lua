@@ -12,7 +12,6 @@ ContractorMod.CONTRACT_TYPES_BY_TYPE = {}
 for _, contractType in ipairs(ContractorMod.CONTRACT_TYPES) do
   ContractorMod.CONTRACT_TYPES_BY_TYPE[contractType.type] = contractType
 end
-local cmUnpack = unpack or table.unpack
 
 -- KO: Driver exists with passenger
 local modDirectory = g_currentModDirectory
@@ -951,60 +950,47 @@ function ContractorMod:getContractDescription(contractType, contractMonths)
   return g_i18n:getText(contractType.nameKey) .. " " .. string.format(g_i18n:getText("ContractorMod_CONTRACT_FOR"), self:getMonthsText(contractMonths))
 end
 
-function ContractorMod:showHireContractDialog(onDone)
-  if type(onDone) ~= "function" then
-    return
+-- One-line description of a contract type for the hire panel (name, range, salary, rule)
+function ContractorMod:getContractOptionText(contractType)
+  if contractType == nil then
+    return ""
   end
-  if MultiOptionDialog == nil or MultiOptionDialog.show == nil then
-    onDone("indefinite", nil)
-    return
+  local rangeKey = "ContractorMod_CONTRACT_RANGE_" .. string.upper(contractType.type)
+  local ruleKey = "ContractorMod_CONTRACT_RULE_EARLY"
+  if contractType.type == "indefinite" then
+    ruleKey = "ContractorMod_CONTRACT_RULE_NOTICE"
   end
-  local contractTypes = ContractorMod.CONTRACT_TYPES
-  local options = {}
-  for _, contractType in ipairs(contractTypes) do
-    local rangeKey = "ContractorMod_CONTRACT_RANGE_" .. string.upper(contractType.type)
-    local ruleKey = "ContractorMod_CONTRACT_RULE_EARLY"
-    if contractType.type == "indefinite" then
-      ruleKey = "ContractorMod_CONTRACT_RULE_NOTICE"
-    end
-    table.insert(options, string.format(g_i18n:getText("ContractorMod_CONTRACT_OPTION"), g_i18n:getText(contractType.nameKey), g_i18n:getText(rangeKey), self:formatMoney(contractType.salary), g_i18n:getText("ContractorMod_MONTH_ABBR"), g_i18n:getText(ruleKey)))
+  return string.format(g_i18n:getText("ContractorMod_CONTRACT_OPTION"), g_i18n:getText(contractType.nameKey), g_i18n:getText(rangeKey), self:formatMoney(contractType.salary), g_i18n:getText("ContractorMod_MONTH_ABBR"), g_i18n:getText(ruleKey))
+end
+
+-- Selectable contract lengths in months (empty for indefinite contracts)
+function ContractorMod:getContractDurationMonths(contractType)
+  local months = {}
+  if contractType == nil or contractType.type == "indefinite" then
+    return months
   end
-  local ok = pcall(function()
-    MultiOptionDialog.show(function(a, b)
-      local index = type(a) == "number" and a or b
-      if type(index) ~= "number" or index < 1 or index > #contractTypes then
-        return
-      end
-      local contractType = contractTypes[index]
-      if contractType.type == "indefinite" then
-        onDone("indefinite", nil)
-        return
-      end
-      local months = {}
-      for m = contractType.minMonths, contractType.maxMonths do
+  for m = contractType.minMonths, contractType.maxMonths do
+    if contractType.type == "long" then
+      if m % 6 == 0 then
         table.insert(months, m)
       end
-      local monthOptions = {}
-      for _, m in ipairs(months) do
-        local text = self:getMonthsText(m)
-        if m % 12 == 0 then
-          text = text .. " (" .. self:getYearsText(m / 12) .. ")"
-        end
-        table.insert(monthOptions, text)
-      end
-      local durationMessage = string.format(g_i18n:getText("ContractorMod_HIRE_DURATION_MESSAGE"), self:formatMoney(contractType.salary))
-      MultiOptionDialog.show(function(a2, b2)
-        local index2 = type(a2) == "number" and a2 or b2
-        if type(index2) ~= "number" or index2 < 1 or index2 > #months then
-          return
-        end
-        onDone(contractType.type, months[index2])
-      end, nil, g_i18n:getText("ContractorMod_HIRE_DURATION_TITLE"), durationMessage, cmUnpack(monthOptions))
-    end, nil, g_i18n:getText("ContractorMod_HIRE_CONTRACT_TITLE"), g_i18n:getText("ContractorMod_HIRE_CONTRACT_MESSAGE"), cmUnpack(options))
-  end)
-  if not ok then
-    onDone("indefinite", nil)
+    else
+      table.insert(months, m)
+    end
   end
+  return months
+end
+
+-- Label for one selectable contract length, e.g. "12 months (1 year)"
+function ContractorMod:getContractDurationText(months)
+  if type(months) ~= "number" then
+    return ""
+  end
+  local text = self:getMonthsText(months)
+  if months % 12 == 0 then
+    text = text .. " (" .. self:getYearsText(months / 12) .. ")"
+  end
+  return text
 end
 
 function ContractorMod:addWorker(contractType, contractMonths)

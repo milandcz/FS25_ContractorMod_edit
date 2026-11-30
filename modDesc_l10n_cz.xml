@@ -71,9 +71,9 @@
         <text name="ContractorMod_MONTH_ABBR" text="měs." />
         <text name="ContractorMod_CONTRACT_FOR" text="na %s" />
         <text name="ContractorMod_CONTRACT_PLAYER" text="hráčská postava (bez mzdy)" />
-        <text name="ContractorMod_CONTRACT_FIXED" text="%s: zbývá %d/%d měs. – %s/%s" />
-        <text name="ContractorMod_CONTRACT_INDEFINITE_INFO" text="%s – %s/%s" />
-        <text name="ContractorMod_CONTRACT_NOTICE" text="%s – výpověď zbývá %d měs. – %s/%s" />
+        <text name="ContractorMod_CONTRACT_FIXED" text="%s: zbývá %d/%d měs. – %s" />
+        <text name="ContractorMod_CONTRACT_INDEFINITE_INFO" text="%s – %s" />
+        <text name="ContractorMod_CONTRACT_NOTICE" text="%s – výpověď zbývá %d měs. – %s" />
         <text name="ContractorMod_WORKER_HIRED_CONTRACT" text="Postava %s najata (%s, mzda %s/%s)" />
         <text name="ContractorMod_SALARY_PAID" text="Vyplaceny mzdy zaměstnanců: %s" />
         <text name="ContractorMod_CONTRACT_PAYOUT" text="U postavy %s předčasné ukončení smlouvy – doplatek zbývajících %d měsíců (%s)" />
@@ -82,5 +82,8 @@
         <text name="ContractorMod_FIRE_CONFIRM_PAYOUT" text="Propustit %s? Předčasné ukončení smlouvy – doplatek zbývajících %d měsíců (%s)." />
         <text name="ContractorMod_FIRE_CONFIRM_NOTICE" text="Propustit %s? Začne %dměsíční výpovědní lhůta." />
         <text name="ContractorMod_FIRE_CANCEL_NOTICE" text="Zrušit výpověď u postavy %s?" />
+        <text name="ContractorMod_CANCEL" text="Zrušit" />
+        <text name="ContractorMod_CONTRACT_TYPE_LABEL" text="Typ smlouvy" />
+        <text name="ContractorMod_SALARY_LABEL" text="Měsíční mzda: %s" />
     </texts>
 </l10n>

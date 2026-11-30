@@ -2,18 +2,22 @@
 <GUI name="contractorModSettingsFrame">
     <GuiProfiles>
         <Profile name="cmHeaderContainer" extends="fs25_multiTextOptionContainer" with="anchorTopLeft">
-            <width value="1600px"/>
-            <height value="32px"/>
+            <width value="1400px"/>
+            <height value="36px"/>
             <position value="0px 0px"/>
             <imageColor value="$preset_fs25_colorGreyDark_50"/>
         </Profile>
-        <Profile name="cmWorkersLayout" extends="emptyPanel" with="anchorTopLeft pivotTopLeft">
+        <Profile name="cmWorkersLayout" extends="emptyPanel" with="anchorTopCenter pivotTopCenter">
             <position value="0px -100px"/>
-            <size value="1600px 600px"/>
+            <size value="1400px 640px"/>
+        </Profile>
+        <Profile name="cmHirePanel" extends="emptyPanel" with="anchorTopCenter pivotTopCenter">
+            <position value="0px -100px"/>
+            <size value="1400px 220px"/>
         </Profile>
         <Profile name="cmWorkerRow" extends="fs25_multiTextOptionContainer" with="anchorTopLeft">
-            <width value="1600px"/>
-            <height value="32px"/>
+            <width value="1400px"/>
+            <height value="40px"/>
             <imageColor value="$preset_fs25_colorGrey"/>
         </Profile>
         <Profile name="cmWorkerRowA" extends="cmWorkerRow">
@@ -22,10 +26,13 @@
         <Profile name="cmWorkerRowB" extends="cmWorkerRow">
             <imageColor value="$preset_fs25_colorGreyDark_50"/>
         </Profile>
+        <Profile name="cmHireRow" extends="cmWorkerRow">
+            <imageColor value="$preset_fs25_colorGreyDark_50"/>
+        </Profile>
         <Profile name="cmHeaderCell" extends="baseReference" with="anchorStretchingYLeft">
-            <height value="32px"/>
+            <height value="36px"/>
             <imageColor value="0 0 0 0"/>
-            <textSize value="15px"/>
+            <textSize value="16px"/>
             <textBold value="true"/>
             <textUpperCase value="true"/>
             <textColor value="$preset_colorWhite_50"/>
@@ -36,19 +43,31 @@
         <Profile name="cmHeaderCellRight" extends="cmHeaderCell" with="anchorTopRight"/>
         <Profile name="cmRowText" extends="baseReference" with="anchorStretchingYLeft">
             <textBold value="false"/>
-            <textSize value="15px"/>
+            <textSize value="16px"/>
             <textAlignment value="left"/>
             <textVerticalAlignment value="middle"/>
             <textColor value="$preset_fs25_colorMainLight"/>
             <textDisabledColor value="$preset_colorDisabled"/>
         </Profile>
         <Profile name="cmRowTextRight" extends="cmRowText" with="anchorStretchingYRight"/>
+        <Profile name="cmHireTitle" extends="baseReference" with="anchorTopLeft">
+            <height value="40px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="20px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="cmHireLabel" extends="cmRowText">
+            <textBold value="true"/>
+        </Profile>
         <Profile name="cmActionButton" extends="baseReference" with="anchorTopLeft">
-            <height value="32px"/>
+            <height value="40px"/>
             <imageColor value="0 0 0 0"/>
             <textFocusedColor value="$preset_fs25_colorMainHighlight"/>
             <textHighlightedColor value="$preset_fs25_colorMainHighlight"/>
-            <textSize value="14px"/>
+            <textSize value="15px"/>
             <textBold value="true"/>
             <textAlignment value="left"/>
             <textVerticalAlignment value="middle"/>
@@ -62,6 +81,14 @@
             <textFocusedColor value="1 0.3 0.3 1"/>
             <textHighlightedColor value="1 0.3 0.3 1"/>
         </Profile>
+        <Profile name="cmArrowButton" extends="cmActionButton">
+            <textSize value="20px"/>
+            <textAlignment value="center"/>
+        </Profile>
+        <Profile name="cmArrowButtonRight" extends="cmArrowButton" with="anchorTopRight"/>
+        <Profile name="cmWideButton" extends="cmActionButtonRight">
+            <textAlignment value="center"/>
+        </Profile>
     </GuiProfiles>
     <GuiElement profile="fs25_menuContainer">
         <GuiElement profile="fs25_menuHeaderPanel">
@@ -72,33 +99,55 @@
         </GuiElement>
         <BoxLayout profile="cmWorkersLayout" id="workersLayout" flowDirection="vertical" numFlows="1">
             <Bitmap id="headerRowTemplate" profile="cmHeaderContainer" visible="false">
-                <Text profile="cmHeaderCell" position="5px 0px" size="230px 32px" text="$l10n_ContractorMod_COL_WORKER"/>
-                <Text profile="cmHeaderCell" position="245px 0px" size="260px 32px" text="$l10n_ContractorMod_LOCATION"/>
-                <Text profile="cmHeaderCell" position="515px 0px" size="240px 32px" text="$l10n_ContractorMod_STATE"/>
-                <Text profile="cmHeaderCell" position="765px 0px" size="300px 32px" text="$l10n_ContractorMod_COL_CONTRACT"/>
-                <Text profile="cmHeaderCellRight" position="-415px 0px" size="120px 32px" text="$l10n_ContractorMod_REMAINING"/>
-                <Text profile="cmHeaderCellRight" position="-10px 0px" size="405px 32px" text="$l10n_ContractorMod_COL_ACTIONS"/>
+                <Text profile="cmHeaderCell" position="8px 0px" size="240px 36px" text="$l10n_ContractorMod_COL_WORKER"/>
+                <Text profile="cmHeaderCell" position="256px 0px" size="280px 36px" text="$l10n_ContractorMod_LOCATION"/>
+                <Text profile="cmHeaderCell" position="544px 0px" size="220px 36px" text="$l10n_ContractorMod_STATE"/>
+                <Text profile="cmHeaderCell" position="772px 0px" size="232px 36px" text="$l10n_ContractorMod_COL_CONTRACT"/>
+                <Text profile="cmHeaderCellRight" position="-280px 0px" size="110px 36px" text="$l10n_ContractorMod_REMAINING"/>
+                <Text profile="cmHeaderCellRight" position="-8px 0px" size="272px 36px" text="$l10n_ContractorMod_COL_ACTIONS"/>
             </Bitmap>
             <Bitmap id="workerRowTemplateA" profile="cmWorkerRowA" visible="false">
-                <Button name="renameButton" profile="cmActionButton" position="5px 0px" size="230px 32px" text=""/>
-                <Text name="locationText" profile="cmRowText" position="245px 0px" size="260px 32px"/>
-                <Text name="stateText" profile="cmRowText" position="515px 0px" size="240px 32px"/>
-                <Text name="contractText" profile="cmRowText" position="765px 0px" size="300px 32px"/>
-                <Text name="remainingText" profile="cmRowTextRight" position="-415px 0px" size="120px 32px"/>
-                <Button name="switchButton" profile="cmActionButtonRight" position="-285px 0px" size="130px 32px" text="$l10n_ContractorMod_SWITCH"/>
-                <Button name="fireButton" profile="cmFireButton" position="-140px 0px" size="130px 32px" text="$l10n_ContractorMod_FIRE"/>
+                <Button name="renameButton" profile="cmActionButton" position="8px 0px" size="240px 40px" text=""/>
+                <Text name="locationText" profile="cmRowText" position="256px 0px" size="280px 40px"/>
+                <Text name="stateText" profile="cmRowText" position="544px 0px" size="220px 40px"/>
+                <Text name="contractText" profile="cmRowText" position="772px 0px" size="232px 40px"/>
+                <Text name="remainingText" profile="cmRowTextRight" position="-280px 0px" size="110px 40px"/>
+                <Button name="switchButton" profile="cmActionButtonRight" position="-144px 0px" size="128px 40px" text="$l10n_ContractorMod_SWITCH"/>
+                <Button name="fireButton" profile="cmFireButton" position="-8px 0px" size="128px 40px" text="$l10n_ContractorMod_FIRE"/>
             </Bitmap>
             <Bitmap id="workerRowTemplateB" profile="cmWorkerRowB" visible="false">
-                <Button name="renameButton" profile="cmActionButton" position="5px 0px" size="230px 32px" text=""/>
-                <Text name="locationText" profile="cmRowText" position="245px 0px" size="260px 32px"/>
-                <Text name="stateText" profile="cmRowText" position="515px 0px" size="240px 32px"/>
-                <Text name="contractText" profile="cmRowText" position="765px 0px" size="300px 32px"/>
-                <Text name="remainingText" profile="cmRowTextRight" position="-415px 0px" size="120px 32px"/>
-                <Button name="switchButton" profile="cmActionButtonRight" position="-285px 0px" size="130px 32px" text="$l10n_ContractorMod_SWITCH"/>
-                <Button name="fireButton" profile="cmFireButton" position="-140px 0px" size="130px 32px" text="$l10n_ContractorMod_FIRE"/>
+                <Button name="renameButton" profile="cmActionButton" position="8px 0px" size="240px 40px" text=""/>
+                <Text name="locationText" profile="cmRowText" position="256px 0px" size="280px 40px"/>
+                <Text name="stateText" profile="cmRowText" position="544px 0px" size="220px 40px"/>
+                <Text name="contractText" profile="cmRowText" position="772px 0px" size="232px 40px"/>
+                <Text name="remainingText" profile="cmRowTextRight" position="-280px 0px" size="110px 40px"/>
+                <Button name="switchButton" profile="cmActionButtonRight" position="-144px 0px" size="128px 40px" text="$l10n_ContractorMod_SWITCH"/>
+                <Button name="fireButton" profile="cmFireButton" position="-8px 0px" size="128px 40px" text="$l10n_ContractorMod_FIRE"/>
             </Bitmap>
             <Bitmap id="hireRowTemplate" profile="cmWorkerRow" visible="false">
-                <Button name="hireButton" profile="cmActionButtonRight" position="-140px 0px" size="130px 32px" text="$l10n_ContractorMod_HIRE"/>
+                <Button name="hireButton" profile="cmWideButton" position="-8px 0px" size="200px 40px" text="$l10n_ContractorMod_HIRE"/>
+            </Bitmap>
+        </BoxLayout>
+        <BoxLayout profile="cmHirePanel" id="hirePanel" flowDirection="vertical" numFlows="1" visible="false">
+            <Text id="hireTitle" profile="cmHireTitle" position="8px 0px" size="1384px 40px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
+            <Bitmap id="hireTypeRow" profile="cmHireRow">
+                <Text name="hireTypeLabel" profile="cmHireLabel" position="8px 0px" size="250px 40px" text="$l10n_ContractorMod_CONTRACT_TYPE_LABEL"/>
+                <Button name="hireTypePrev" profile="cmArrowButton" position="266px 0px" size="64px 40px" text="&lt;"/>
+                <Text name="hireTypeValue" profile="cmRowText" position="338px 0px" size="980px 40px"/>
+                <Button name="hireTypeNext" profile="cmArrowButtonRight" position="-8px 0px" size="64px 40px" text="&gt;"/>
+            </Bitmap>
+            <Bitmap id="hireDurationRow" profile="cmHireRow">
+                <Text name="hireDurationLabel" profile="cmHireLabel" position="8px 0px" size="250px 40px" text="$l10n_ContractorMod_HIRE_DURATION_TITLE"/>
+                <Button name="hireDurationPrev" profile="cmArrowButton" position="266px 0px" size="64px 40px" text="&lt;"/>
+                <Text name="hireDurationValue" profile="cmRowText" position="338px 0px" size="980px 40px"/>
+                <Button name="hireDurationNext" profile="cmArrowButtonRight" position="-8px 0px" size="64px 40px" text="&gt;"/>
+            </Bitmap>
+            <Bitmap profile="cmHireRow">
+                <Text name="hireSalaryText" profile="cmHireLabel" position="8px 0px" size="1384px 40px"/>
+            </Bitmap>
+            <Bitmap profile="cmHireRow">
+                <Button name="hireCancelButton" profile="cmWideButton" position="-216px 0px" size="200px 40px" text="$l10n_ContractorMod_CANCEL"/>
+                <Button name="hireConfirmButton" profile="cmWideButton" position="-8px 0px" size="200px 40px" text="$l10n_ContractorMod_HIRE"/>
             </Bitmap>
         </BoxLayout>
     </GuiElement>

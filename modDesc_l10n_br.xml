@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+﻿<?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <l10n> 
     <texts> 
         <text name="input_ContractorMod_NEXTWORKER" text="Troca para próximo trabalhador" />
@@ -44,9 +44,9 @@
         <text name="ContractorMod_MONTH_ABBR" text="mo." />
         <text name="ContractorMod_CONTRACT_FOR" text="for %s" />
         <text name="ContractorMod_CONTRACT_PLAYER" text="player character (no salary)" />
-        <text name="ContractorMod_CONTRACT_FIXED" text="%s: %d/%d months left – %s/%s" />
-        <text name="ContractorMod_CONTRACT_INDEFINITE_INFO" text="%s – %s/%s" />
-        <text name="ContractorMod_CONTRACT_NOTICE" text="%s – %d months notice left – %s/%s" />
+        <text name="ContractorMod_CONTRACT_FIXED" text="%s: %d/%d months left – %s" />
+        <text name="ContractorMod_CONTRACT_INDEFINITE_INFO" text="%s – %s" />
+        <text name="ContractorMod_CONTRACT_NOTICE" text="%s – %d months notice left – %s" />
         <text name="ContractorMod_WORKER_HIRED_CONTRACT" text="Worker %s hired (%s, salary %s/%s)" />
         <text name="ContractorMod_SALARY_PAID" text="Paid employee salaries: %s" />
         <text name="ContractorMod_CONTRACT_PAYOUT" text="Early contract termination of %s – payout of the remaining %d months (%s)" />
@@ -55,5 +55,8 @@
         <text name="ContractorMod_FIRE_CONFIRM_PAYOUT" text="Fire %s? Early contract termination – payout of the remaining %d months (%s)." />
         <text name="ContractorMod_FIRE_CONFIRM_NOTICE" text="Fire %s? A %d-month notice period will start." />
         <text name="ContractorMod_FIRE_CANCEL_NOTICE" text="Cancel the notice for %s?" />
+        <text name="ContractorMod_CANCEL" text="Cancel" />
+        <text name="ContractorMod_CONTRACT_TYPE_LABEL" text="Contract type" />
+        <text name="ContractorMod_SALARY_LABEL" text="Monthly salary: %s" />
     </texts>
 </l10n>
