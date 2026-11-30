@@ -86,5 +86,6 @@
         <text name="ContractorMod_CONTRACT_ABBR_SHORT" text="K" />
         <text name="ContractorMod_CONTRACT_ABBR_LONG" text="D" />
         <text name="ContractorMod_CONTRACT_ABBR_INDEFINITE" text="N" />
+        <text name="ContractorMod_HIRE_WORKER_LABEL" text="Character" />
     </texts>
 </l10n>

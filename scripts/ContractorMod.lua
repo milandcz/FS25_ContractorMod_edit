@@ -993,80 +993,8 @@ function ContractorMod:getContractDurationText(months)
   return text
 end
 
--- Popup dialog for choosing contract type and length when hiring a worker.
--- Returns true when the popup was opened, false when the caller should use a fallback UI.
-function ContractorMod:showHireContractDialog(onDone)
-  if type(onDone) ~= "function" then
-    return false
-  end
-  if MultiOptionDialog == nil or type(MultiOptionDialog.show) ~= "function" then
-    return false
-  end
-  local contractTypes = ContractorMod.CONTRACT_TYPES
-  local options = {}
-  for _, contractType in ipairs(contractTypes) do
-    table.insert(options, self:getContractOptionText(contractType))
-  end
-  local showDialog
-  if debug ~= nil and type(debug.getinfo) == "function" then
-    local info = debug.getinfo(MultiOptionDialog.show, "u")
-    if info ~= nil and info.nparams >= 5 and not info.isvararg then
-      showDialog = function(callback, title, message, opts)
-        MultiOptionDialog.show(callback, nil, title, message, opts)
-      end
-    end
-  end
-  if showDialog == nil then
-    local unpackFn = unpack or table.unpack
-    showDialog = function(callback, title, message, opts)
-      MultiOptionDialog.show(callback, nil, title, message, unpackFn(opts))
-    end
-  end
-  local resolveIndex = function(a, b, count)
-    local index = type(a) == "number" and a or b
-    if type(index) ~= "number" or index < 1 or index > count then
-      return nil
-    end
-    return index
-  end
-  local ok = pcall(function()
-    showDialog(function(a, b)
-      local index = resolveIndex(a, b, #contractTypes)
-      if index == nil then
-        return
-      end
-      local contractType = contractTypes[index]
-      local months = self:getContractDurationMonths(contractType)
-      if #months == 0 then
-        onDone(contractType.type, nil)
-        return
-      end
-      local monthOptions = {}
-      for _, m in ipairs(months) do
-        table.insert(monthOptions, self:getContractDurationText(m))
-      end
-      local durationMessage = string.format(g_i18n:getText("ContractorMod_HIRE_DURATION_MESSAGE"), self:formatMoney(contractType.salary))
-      pcall(showDialog, function(a2, b2)
-        local index2 = resolveIndex(a2, b2, #months)
-        if index2 == nil then
-          return
-        end
-        onDone(contractType.type, months[index2])
-      end, g_i18n:getText("ContractorMod_HIRE_DURATION_TITLE"), durationMessage, monthOptions)
-    end, g_i18n:getText("ContractorMod_HIRE_CONTRACT_TITLE"), g_i18n:getText("ContractorMod_HIRE_CONTRACT_MESSAGE"), options)
-  end)
-  return ok
-end
-
-function ContractorMod:addWorker(contractType, contractMonths)
-  if ContractorMod.workers == nil or #ContractorMod.workers >= ContractorMod.MAX_WORKERS or ContractorMod:getFreeNPCIndex() == nil then
-    ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_MAX_WORKERS"), ContractorMod.MAX_WORKERS))
-    return nil
-  end
-  local index = #ContractorMod.workers + 1
-  local name = string.format(g_i18n:getText("ContractorMod_WORKER"), index)
-  local workerStyle = g_helperManager:getRandomHelperStyle()
-  local poolEntry = nil
+-- Random not-yet-used character pool entry (used to preview the name before hiring)
+function ContractorMod:getRandomFreePoolEntry()
   local available = {}
   for _, entry in ipairs(self:getCharacterPool()) do
     if not self:isCharacterPoolEntryUsed(entry) then
@@ -1074,7 +1002,23 @@ function ContractorMod:addWorker(contractType, contractMonths)
     end
   end
   if #available > 0 then
-    poolEntry = available[math.random(1, #available)]
+    return available[math.random(1, #available)]
+  end
+  return nil
+end
+
+function ContractorMod:addWorker(contractType, contractMonths, poolEntry)
+  if ContractorMod.workers == nil or #ContractorMod.workers >= ContractorMod.MAX_WORKERS or ContractorMod:getFreeNPCIndex() == nil then
+    ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_MAX_WORKERS"), ContractorMod.MAX_WORKERS))
+    return nil
+  end
+  local index = #ContractorMod.workers + 1
+  local name = string.format(g_i18n:getText("ContractorMod_WORKER"), index)
+  local workerStyle = g_helperManager:getRandomHelperStyle()
+  if poolEntry == nil then
+    poolEntry = self:getRandomFreePoolEntry()
+  end
+  if poolEntry ~= nil then
     name = poolEntry.name
     workerStyle = poolEntry.style
   end

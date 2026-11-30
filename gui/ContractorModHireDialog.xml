@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUI name="contractorModHireDialog" onOpen="onOpen" onClose="onClose">
+    <GuiProfiles>
+        <Profile name="cmDlgTitle" extends="baseReference" with="anchorTopCenter pivotTopCenter">
+            <height value="36px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="22px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="cmDlgRow" extends="emptyPanel" with="anchorTopCenter pivotTopCenter">
+            <height value="44px"/>
+            <imageColor value="0 0 0 0"/>
+        </Profile>
+        <Profile name="cmDlgLabel" extends="baseReference" with="anchorMiddleLeft pivotMiddleLeft">
+            <height value="44px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="16px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="cmDlgValue" extends="cmDlgLabel">
+            <textBold value="false"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+        </Profile>
+        <Profile name="cmDlgNameValue" extends="cmDlgLabel">
+            <textSize value="18px"/>
+            <textColor value="$preset_fs25_colorMainHighlight"/>
+        </Profile>
+        <Profile name="cmDlgArrow" extends="baseReference" with="anchorMiddleLeft pivotMiddleLeft">
+            <width value="56px"/>
+            <height value="44px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="20px"/>
+            <textBold value="true"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textFocusedColor value="$preset_fs25_colorMainHighlight"/>
+            <textHighlightedColor value="$preset_fs25_colorMainHighlight"/>
+            <textDisabledColor value="$preset_colorDisabled"/>
+        </Profile>
+        <Profile name="cmDlgSalary" extends="baseReference" with="anchorTopCenter pivotTopCenter">
+            <height value="40px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="15px"/>
+            <textBold value="false"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="cmDlgButton" extends="baseReference" with="anchorTopLeft">
+            <height value="40px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="16px"/>
+            <textBold value="true"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textFocusedColor value="$preset_fs25_colorMainHighlight"/>
+            <textHighlightedColor value="$preset_fs25_colorMainHighlight"/>
+            <textDisabledColor value="$preset_colorDisabled"/>
+        </Profile>
+    </GuiProfiles>
+    <GuiElement profile="newLayer" />
+    <Bitmap profile="dialogFullscreenBg" id="dialogBg" />
+    <GuiElement profile="dialogBg" id="dialogElement" size="1000px 460px">
+        <ThreePartBitmap profile="fs25_dialogBgMiddle" />
+        <ThreePartBitmap profile="fs25_dialogBgTop" />
+        <ThreePartBitmap profile="fs25_dialogBgBottom" />
+        <GuiElement profile="fs25_dialogContentContainer">
+            <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="960px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
+            <GuiElement profile="cmDlgRow" position="0px -58px" size="980px 44px">
+                <Text profile="cmDlgLabel" position="-480px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_WORKER_LABEL"/>
+                <Text id="workerNameText" profile="cmDlgNameValue" position="-292px 0px" size="760px 44px"/>
+            </GuiElement>
+            <GuiElement profile="cmDlgRow" position="0px -106px" size="980px 44px">
+                <Text profile="cmDlgLabel" position="-480px 0px" size="180px 44px" text="$l10n_ContractorMod_CONTRACT_TYPE_LABEL"/>
+                <Button id="typePrev" profile="cmDlgArrow" position="-292px 0px" size="56px 44px" text="&lt;" onClick="onClickTypePrev"/>
+                <Text id="typeValue" profile="cmDlgValue" position="-228px 0px" size="640px 44px"/>
+                <Button id="typeNext" profile="cmDlgArrow" position="420px 0px" size="56px 44px" text="&gt;" onClick="onClickTypeNext"/>
+            </GuiElement>
+            <GuiElement profile="cmDlgRow" position="0px -154px" size="980px 44px">
+                <Text profile="cmDlgLabel" position="-480px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_DURATION_TITLE"/>
+                <Button id="durationPrev" profile="cmDlgArrow" position="-292px 0px" size="56px 44px" text="&lt;" onClick="onClickDurationPrev"/>
+                <Text id="durationValue" profile="cmDlgValue" position="-228px 0px" size="640px 44px"/>
+                <Button id="durationNext" profile="cmDlgArrow" position="420px 0px" size="56px 44px" text="&gt;" onClick="onClickDurationNext"/>
+            </GuiElement>
+            <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="960px 40px"/>
+        </GuiElement>
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="cmDlgButton" size="200px 40px" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>
+            <Button profile="cmDlgButton" size="220px 40px" text="$l10n_ContractorMod_HIRE" onClick="onClickConfirm"/>
+        </BoxLayout>
+    </GuiElement>
+</GUI>
