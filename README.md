@@ -1,5 +1,9 @@
 MY UPDATE
 -------------
+30-NOV-2026 - v0.4.0.0
+
+Wages (MZDY): all work is free - every AI wage charge (MoneyType.AI, covering the vanilla hired worker as well as work driven by CoursePlay/AutoDrive/FollowMe) is suppressed and AIJob costs are disabled. A monthly salary is paid to every worker except the player character #1, based on the contract type: short-term 1-3 months at 4 000/month, long-term 1-2 years (12-24 months) at 3 000/month, indefinite at 2 000/month (a month = environment daysPerPeriod days, salaries are paid on each month change, also after sleeping through several months). Hiring a worker now opens a dialog to choose the contract type and its length, with the monthly salary shown for each option. Firing a short/long-term worker early pays out the remaining months of the contract immediately; firing an indefinite worker starts a 2-month notice period (the worker keeps working and is paid until it ends, clicking fire again cancels the notice). The ContractorMod tab has a new Contract column (type, remaining/total months or remaining notice, salary) and the fire confirmation shows the payout/notice info. Contract data and the last paid month are stored in ContractorMod.xml in the savegame folder.
+
 29-NOV-2026 - v0.3.0.0
 
 New savegames start with a single worker: the player character (#1), which cannot be fired (its Fire button is hidden and firing it is refused). ContractorMod.xml now defines a pool of 10 characters (Ivan and Julia added, numWorkers default is 1); in-game hiring picks a random not-yet-used character from this xml pool - each character at most once - keeping its xml name. Firing a worker now asks for confirmation (Yes/No dialog) first. Fixed on FS25: modSettings dir resolution (getUserProfileAppPath()/modSettings/<modName>) and ContractorMod.xml copy/read paths (a double slash broke reading the file from the mod zip), so the xml defaults and the hiring pool load correctly.

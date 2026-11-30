@@ -156,6 +156,10 @@ function ContractorModSettingsFrame:refreshWorkerRows()
         if stateText ~= nil then
           stateText:setText(tostring(state))
         end
+        local contractText = row:getDescendantByName("contractText")
+        if contractText ~= nil then
+          contractText:setText(ContractorMod:getWorkerContractText(worker))
+        end
         local remainingText = row:getDescendantByName("remainingText")
         if remainingText ~= nil then
           remainingText:setText(tostring(remaining))
@@ -216,17 +220,38 @@ function ContractorModSettingsFrame:onClickFireWorker(workerIndex)
     return
   end
   local frame = self
+  local message
+  if worker.noticeEndDay ~= nil then
+    message = string.format(g_i18n:getText("ContractorMod_FIRE_CANCEL_NOTICE"), worker.name)
+  else
+    local contractType = ContractorMod:getContractType(worker)
+    if contractType ~= nil and contractType.type == "indefinite" then
+      message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM_NOTICE"), worker.name, contractType.noticeMonths)
+    elseif contractType ~= nil then
+      local remainingMonths = ContractorMod:getRemainingContractMonths(worker)
+      if remainingMonths > 0 then
+        message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM_PAYOUT"), worker.name, remainingMonths, ContractorMod:formatMoney(remainingMonths * contractType.salary))
+      else
+        message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM"), worker.name)
+      end
+    else
+      message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM"), worker.name)
+    end
+  end
   YesNoDialog.show(function(_, clickOk)
     if clickOk then
       ContractorMod:removeWorker(workerIndex)
       frame:updateWorkerRows()
     end
-  end, self, string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM"), worker.name))
+  end, self, message)
 end
 
 function ContractorModSettingsFrame:onClickHireWorker()
-  ContractorMod:addWorker()
-  self:updateWorkerRows()
+  local frame = self
+  ContractorMod:showHireContractDialog(function(contractType, contractMonths)
+    ContractorMod:addWorker(contractType, contractMonths)
+    frame:updateWorkerRows()
+  end)
 end
 
 function cmSettingsFrame.registerInGameMenuPage()
