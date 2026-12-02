@@ -738,22 +738,38 @@ function ContractorMod:getDaysPerMonth()
   return 1
 end
 
-function ContractorMod:getMonotonicDay()
+function ContractorMod:getEnvironment()
   if g_currentMission ~= nil and g_currentMission.environment ~= nil then
-    local env = g_currentMission.environment
+    return g_currentMission.environment
+  end
+  return nil
+end
+
+-- Monotonic day counter across months/years (contract lengths and notice periods depend on it)
+function ContractorMod:getMonotonicDay()
+  local env = self:getEnvironment()
+  if env ~= nil then
     local ok, day = pcall(function() return env.currentMonotonicDay end)
-    if ok and type(day) == "number" then
+    if ok and type(day) == "number" and day >= 0 then
       return day
     end
-    local ok2, day2 = pcall(function() return env.currentDay end)
-    if ok2 and type(day2) == "number" then
-      return day2
+    local ok2, year, month, day2 = pcall(function() return env.currentYear, env.currentMonth, env.currentDay end)
+    if ok2 and type(year) == "number" and type(month) == "number" and type(day2) == "number" and year >= 1 and month >= 1 then
+      return ((year - 1) * 12 + (month - 1)) * self:getDaysPerMonth() + day2
     end
   end
   return 0
 end
 
+-- Absolute month index (year-1)*12 + (month-1), independent of daysPerPeriod changes
 function ContractorMod:getCurrentMonthIndex()
+  local env = self:getEnvironment()
+  if env ~= nil then
+    local ok, year, month = pcall(function() return env.currentYear, env.currentMonth end)
+    if ok and type(year) == "number" and type(month) == "number" and year >= 1 and month >= 1 then
+      return (year - 1) * 12 + (month - 1)
+    end
+  end
   return math.floor(self:getMonotonicDay() / self:getDaysPerMonth())
 end
 
@@ -993,14 +1009,20 @@ function ContractorMod:getContractDurationText(months)
   return text
 end
 
--- Random not-yet-used character pool entry (used to preview the name before hiring)
-function ContractorMod:getRandomFreePoolEntry()
+-- All not-yet-used character pool entries (for the hire dialog worker selector)
+function ContractorMod:getFreePoolEntries()
   local available = {}
   for _, entry in ipairs(self:getCharacterPool()) do
     if not self:isCharacterPoolEntryUsed(entry) then
       table.insert(available, entry)
     end
   end
+  return available
+end
+
+-- Random not-yet-used character pool entry
+function ContractorMod:getRandomFreePoolEntry()
+  local available = self:getFreePoolEntries()
   if #available > 0 then
     return available[math.random(1, #available)]
   end

@@ -14,7 +14,7 @@
             <height value="44px"/>
             <imageColor value="0 0 0 0"/>
         </Profile>
-        <Profile name="cmDlgLabel" extends="baseReference" with="anchorMiddleLeft pivotMiddleLeft">
+        <Profile name="cmDlgLabel" extends="baseReference" with="anchorTopLeft pivotTopLeft">
             <height value="44px"/>
             <imageColor value="0 0 0 0"/>
             <textSize value="16px"/>
@@ -31,7 +31,7 @@
             <textSize value="18px"/>
             <textColor value="$preset_fs25_colorMainHighlight"/>
         </Profile>
-        <Profile name="cmDlgArrow" extends="baseReference" with="anchorMiddleLeft pivotMiddleLeft">
+        <Profile name="cmDlgArrow" extends="baseReference" with="anchorTopLeft pivotTopLeft">
             <width value="56px"/>
             <height value="44px"/>
             <imageColor value="0 0 0 0"/>
@@ -68,29 +68,31 @@
     </GuiProfiles>
     <GuiElement profile="newLayer" />
     <Bitmap profile="dialogFullscreenBg" id="dialogBg" />
-    <GuiElement profile="dialogBg" id="dialogElement" size="1000px 460px">
+    <GuiElement profile="dialogBg" id="dialogElement" size="1200px 500px">
         <ThreePartBitmap profile="fs25_dialogBgMiddle" />
         <ThreePartBitmap profile="fs25_dialogBgTop" />
         <ThreePartBitmap profile="fs25_dialogBgBottom" />
         <GuiElement profile="fs25_dialogContentContainer">
-            <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="960px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
-            <GuiElement profile="cmDlgRow" position="0px -58px" size="980px 44px">
-                <Text profile="cmDlgLabel" position="-480px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_WORKER_LABEL"/>
-                <Text id="workerNameText" profile="cmDlgNameValue" position="-292px 0px" size="760px 44px"/>
+            <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="1160px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
+            <GuiElement profile="cmDlgRow" position="0px -58px" size="1180px 44px">
+                <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_WORKER_LABEL"/>
+                <Button id="workerPrev" profile="cmDlgArrow" position="200px 0px" size="56px 44px" text="&lt;" onClick="onClickWorkerPrev"/>
+                <Text id="workerNameText" profile="cmDlgNameValue" position="264px 0px" size="760px 44px"/>
+                <Button id="workerNext" profile="cmDlgArrow" position="1032px 0px" size="56px 44px" text="&gt;" onClick="onClickWorkerNext"/>
             </GuiElement>
-            <GuiElement profile="cmDlgRow" position="0px -106px" size="980px 44px">
-                <Text profile="cmDlgLabel" position="-480px 0px" size="180px 44px" text="$l10n_ContractorMod_CONTRACT_TYPE_LABEL"/>
-                <Button id="typePrev" profile="cmDlgArrow" position="-292px 0px" size="56px 44px" text="&lt;" onClick="onClickTypePrev"/>
-                <Text id="typeValue" profile="cmDlgValue" position="-228px 0px" size="640px 44px"/>
-                <Button id="typeNext" profile="cmDlgArrow" position="420px 0px" size="56px 44px" text="&gt;" onClick="onClickTypeNext"/>
+            <GuiElement profile="cmDlgRow" position="0px -106px" size="1180px 44px">
+                <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_CONTRACT_TYPE_LABEL"/>
+                <Button id="typePrev" profile="cmDlgArrow" position="200px 0px" size="56px 44px" text="&lt;" onClick="onClickTypePrev"/>
+                <Text id="typeValue" profile="cmDlgValue" position="264px 0px" size="760px 44px"/>
+                <Button id="typeNext" profile="cmDlgArrow" position="1032px 0px" size="56px 44px" text="&gt;" onClick="onClickTypeNext"/>
             </GuiElement>
-            <GuiElement profile="cmDlgRow" position="0px -154px" size="980px 44px">
-                <Text profile="cmDlgLabel" position="-480px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_DURATION_TITLE"/>
-                <Button id="durationPrev" profile="cmDlgArrow" position="-292px 0px" size="56px 44px" text="&lt;" onClick="onClickDurationPrev"/>
-                <Text id="durationValue" profile="cmDlgValue" position="-228px 0px" size="640px 44px"/>
-                <Button id="durationNext" profile="cmDlgArrow" position="420px 0px" size="56px 44px" text="&gt;" onClick="onClickDurationNext"/>
+            <GuiElement profile="cmDlgRow" position="0px -154px" size="1180px 44px">
+                <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_DURATION_TITLE"/>
+                <Button id="durationPrev" profile="cmDlgArrow" position="200px 0px" size="56px 44px" text="&lt;" onClick="onClickDurationPrev"/>
+                <Text id="durationValue" profile="cmDlgValue" position="264px 0px" size="760px 44px"/>
+                <Button id="durationNext" profile="cmDlgArrow" position="1032px 0px" size="56px 44px" text="&gt;" onClick="onClickDurationNext"/>
             </GuiElement>
-            <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="960px 40px"/>
+            <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="1160px 40px"/>
         </GuiElement>
         <BoxLayout profile="fs25_dialogButtonBox">
             <Button profile="cmDlgButton" size="200px 40px" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>

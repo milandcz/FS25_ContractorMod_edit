@@ -285,17 +285,13 @@ end
 
 function ContractorModSettingsFrame:onClickHireWorker()
   local frame = self
-  local poolEntry = ContractorMod:getRandomFreePoolEntry()
-  local workerName = string.format(g_i18n:getText("ContractorMod_WORKER"), #ContractorMod.workers + 1)
-  if poolEntry ~= nil and poolEntry.name ~= nil then
-    workerName = poolEntry.name
-  end
+  local poolEntries = ContractorMod:getFreePoolEntries()
   local popupShown = false
   if ContractorModHireDialog ~= nil and type(ContractorModHireDialog.show) == "function" then
-    popupShown = ContractorModHireDialog.show(function(contractType, contractMonths)
+    popupShown = ContractorModHireDialog.show(function(contractType, contractMonths, poolEntry)
       ContractorMod:addWorker(contractType, contractMonths, poolEntry)
       frame:updateWorkerRows()
-    end, workerName)
+    end, poolEntries)
   end
   if popupShown then
     return
