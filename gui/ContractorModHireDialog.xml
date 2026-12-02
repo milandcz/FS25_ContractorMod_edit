@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUI name="contractorModHireDialog" onOpen="onOpen" onClose="onClose">
     <GuiProfiles>
+        <Profile name="cmDlgBg" extends="dialogBg">
+            <focusedColor value="0 0 0 0"/>
+        </Profile>
         <Profile name="cmDlgTitle" extends="baseReference" with="anchorTopCenter pivotTopCenter">
             <height value="36px"/>
             <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
             <textSize value="22px"/>
             <textBold value="true"/>
             <textColor value="$preset_colorWhite_50"/>
@@ -13,6 +17,7 @@
         <Profile name="cmDlgRow" extends="emptyPanel" with="anchorTopCenter pivotTopCenter">
             <height value="44px"/>
             <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
         </Profile>
         <Profile name="cmDlgLabel" extends="baseReference" with="anchorTopLeft pivotTopLeft">
             <height value="44px"/>
@@ -22,6 +27,7 @@
             <textColor value="$preset_colorWhite_50"/>
             <textAlignment value="left"/>
             <textVerticalAlignment value="middle"/>
+            <focusedColor value="0 0 0 0"/>
         </Profile>
         <Profile name="cmDlgValue" extends="cmDlgLabel">
             <textBold value="false"/>
@@ -47,6 +53,7 @@
         <Profile name="cmDlgSalary" extends="baseReference" with="anchorTopCenter pivotTopCenter">
             <height value="40px"/>
             <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
             <textSize value="15px"/>
             <textBold value="false"/>
             <textColor value="$preset_fs25_colorMainLight"/>
@@ -55,9 +62,11 @@
         </Profile>
         <Profile name="cmDlgContent" extends="fs25_dialogContentContainer">
             <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
         </Profile>
         <Profile name="cmDlgButtonBox" extends="fs25_dialogButtonBox">
             <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
         </Profile>
         <Profile name="cmDlgButton" extends="baseReference" with="anchorTopLeft">
             <height value="40px"/>
@@ -74,7 +83,7 @@
     </GuiProfiles>
     <GuiElement profile="newLayer" />
     <Bitmap profile="dialogFullscreenBg" id="dialogBg" />
-    <GuiElement profile="dialogBg" id="dialogElement" size="1200px 500px">
+    <GuiElement profile="cmDlgBg" id="dialogElement" size="1200px 500px">
         <ThreePartBitmap profile="fs25_dialogBgMiddle" />
         <ThreePartBitmap profile="fs25_dialogBgTop" />
         <ThreePartBitmap profile="fs25_dialogBgBottom" />
