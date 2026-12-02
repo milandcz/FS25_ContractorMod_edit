@@ -14,6 +14,8 @@ function ContractorModSettingsFrame.new()
   self.workerRows = {}
   self.builtWorkerCount = -1
   self.refreshTimer = 0
+  self.hireTypeIndex = 1
+  self.hireDurationIndex = 1
   return self
 end
 
@@ -46,11 +48,41 @@ function ContractorModSettingsFrame:onGuiSetupFinished()
   if self.hireRowTemplate ~= nil then
     self.hireRowTemplate:setVisible(false)
   end
+  if self.hirePanel ~= nil then
+    self.hirePanel:setVisible(false)
+  end
+  self:wireHirePanelButtons()
+end
+
+function ContractorModSettingsFrame:wireHirePanelButtons()
+  local buttons = {
+    hireTypePrev = function() self:onHireCycleType(-1) end,
+    hireTypeNext = function() self:onHireCycleType(1) end,
+    hireDurationPrev = function() self:onHireCycleDuration(-1) end,
+    hireDurationNext = function() self:onHireCycleDuration(1) end,
+    hireConfirmButton = function() self:onClickHireConfirm() end,
+    hireCancelButton = function() self:onClickHireCancel() end,
+  }
+  for name, callback in pairs(buttons) do
+    local button = self:getDescendantByName(name)
+    if button == nil then
+      button = self[name]
+    end
+    if button ~= nil then
+      button.onClickCallback = callback
+    end
+  end
 end
 
 function ContractorModSettingsFrame:onFrameOpen()
   ContractorModSettingsFrame:superClass().onFrameOpen(self)
   self.builtWorkerCount = -1
+  if self.hirePanel ~= nil then
+    self.hirePanel:setVisible(false)
+  end
+  if self.workersLayout ~= nil then
+    self.workersLayout:setVisible(true)
+  end
   self:updateWorkerRows()
 end
 
@@ -139,41 +171,50 @@ end
 
 function ContractorModSettingsFrame:refreshWorkerRows()
   for _, row in ipairs(self.workerRows) do
-    local index = row.workerIndex
-    if index ~= nil then
-      local worker = ContractorMod.workers[index]
-      if worker ~= nil then
-        local renameButton = row:getDescendantByName("renameButton")
-        if renameButton ~= nil then
-          renameButton:setText("#" .. index .. " - " .. tostring(worker.name))
-        end
-        local locationText = row:getDescendantByName("locationText")
-        if locationText ~= nil then
-          locationText:setText(tostring(ContractorMod:getWorkerLocationText(worker)))
-        end
-        local state, remaining = ContractorMod:getWorkerStateTexts(worker)
-        local stateText = row:getDescendantByName("stateText")
-        if stateText ~= nil then
-          stateText:setText(tostring(state))
-        end
-        local remainingText = row:getDescendantByName("remainingText")
-        if remainingText ~= nil then
-          remainingText:setText(tostring(remaining))
-        end
-        local switchButton = row:getDescendantByName("switchButton")
-        if switchButton ~= nil then
-          switchButton:setDisabled(index == ContractorMod.currentID or worker.active == false)
-        end
-        local fireButton = row:getDescendantByName("fireButton")
-        if fireButton ~= nil then
-          if index == ContractorMod.PLAYER_WORKER_INDEX then
-            fireButton:setVisible(false)
-          else
-            fireButton:setVisible(true)
-            fireButton:setDisabled(ContractorMod:getWorkerVehicle(worker) ~= nil or #ContractorMod.workers <= ContractorMod.MIN_WORKERS)
-          end
-        end
-      end
+    if row.workerIndex ~= nil then
+      pcall(self.updateWorkerRow, self, row, row.workerIndex)
+    end
+  end
+end
+
+function ContractorModSettingsFrame:updateWorkerRow(row, index)
+  local worker = ContractorMod.workers[index]
+  if worker == nil then
+    return
+  end
+  local renameButton = row:getDescendantByName("renameButton")
+  if renameButton ~= nil then
+    renameButton:setText("#" .. index .. " - " .. tostring(worker.name))
+  end
+  local locationText = row:getDescendantByName("locationText")
+  if locationText ~= nil then
+    locationText:setText(tostring(ContractorMod:getWorkerLocationText(worker)))
+  end
+  local state, remaining = ContractorMod:getWorkerStateTexts(worker)
+  local stateText = row:getDescendantByName("stateText")
+  if stateText ~= nil then
+    stateText:setText(tostring(state))
+  end
+  local contractText = row:getDescendantByName("contractText")
+  if contractText ~= nil then
+    local ok, text = pcall(ContractorMod.getWorkerContractText, ContractorMod, worker)
+    contractText:setText(ok and tostring(text) or "")
+  end
+  local remainingText = row:getDescendantByName("remainingText")
+  if remainingText ~= nil then
+    remainingText:setText(tostring(remaining))
+  end
+  local switchButton = row:getDescendantByName("switchButton")
+  if switchButton ~= nil then
+    switchButton:setDisabled(index == ContractorMod.currentID or worker.active == false)
+  end
+  local fireButton = row:getDescendantByName("fireButton")
+  if fireButton ~= nil then
+    if index == ContractorMod.PLAYER_WORKER_INDEX then
+      fireButton:setVisible(false)
+    else
+      fireButton:setVisible(true)
+      fireButton:setDisabled(ContractorMod:getWorkerVehicle(worker) ~= nil or #ContractorMod.workers <= ContractorMod.MIN_WORKERS)
     end
   end
 end
@@ -216,16 +257,145 @@ function ContractorModSettingsFrame:onClickFireWorker(workerIndex)
     return
   end
   local frame = self
+  local message
+  if worker.noticeEndDay ~= nil then
+    message = string.format(g_i18n:getText("ContractorMod_FIRE_CANCEL_NOTICE"), worker.name)
+  else
+    local contractType = ContractorMod:getContractType(worker)
+    if contractType ~= nil and contractType.type == "indefinite" then
+      message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM_NOTICE"), worker.name, contractType.noticeMonths)
+    elseif contractType ~= nil then
+      local remainingMonths = ContractorMod:getRemainingContractMonths(worker)
+      if remainingMonths > 0 then
+        message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM_PAYOUT"), worker.name, remainingMonths, ContractorMod:formatMoney(remainingMonths * contractType.salary))
+      else
+        message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM"), worker.name)
+      end
+    else
+      message = string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM"), worker.name)
+    end
+  end
   YesNoDialog.show(function(_, clickOk)
     if clickOk then
       ContractorMod:removeWorker(workerIndex)
       frame:updateWorkerRows()
     end
-  end, self, string.format(g_i18n:getText("ContractorMod_FIRE_CONFIRM"), worker.name))
+  end, self, message)
 end
 
 function ContractorModSettingsFrame:onClickHireWorker()
-  ContractorMod:addWorker()
+  local frame = self
+  local poolEntries = ContractorMod:getFreePoolEntries()
+  local popupShown = false
+  if ContractorModHireDialog ~= nil and type(ContractorModHireDialog.show) == "function" then
+    popupShown = ContractorModHireDialog.show(function(contractType, contractMonths, poolEntry)
+      ContractorMod:addWorker(contractType, contractMonths, poolEntry)
+      frame:updateWorkerRows()
+    end, poolEntries)
+  end
+  if popupShown then
+    return
+  end
+  self.hireTypeIndex = 1
+  self.hireDurationIndex = 1
+  self:updateHirePanel()
+  if self.workersLayout ~= nil then
+    self.workersLayout:setVisible(false)
+  end
+  if self.hirePanel ~= nil then
+    self.hirePanel:setVisible(true)
+  end
+end
+
+function ContractorModSettingsFrame:onClickHireCancel()
+  if self.hirePanel ~= nil then
+    self.hirePanel:setVisible(false)
+  end
+  if self.workersLayout ~= nil then
+    self.workersLayout:setVisible(true)
+  end
+end
+
+function ContractorModSettingsFrame:onHireCycleType(direction)
+  local count = #ContractorMod.CONTRACT_TYPES
+  if count <= 0 then
+    return
+  end
+  self.hireTypeIndex = ((self.hireTypeIndex - 1 + direction) % count) + 1
+  self.hireDurationIndex = 1
+  self:updateHirePanel()
+end
+
+function ContractorModSettingsFrame:onHireCycleDuration(direction)
+  local contractType = ContractorMod.CONTRACT_TYPES[self.hireTypeIndex]
+  local months = ContractorMod:getContractDurationMonths(contractType)
+  if #months == 0 then
+    return
+  end
+  self.hireDurationIndex = ((self.hireDurationIndex - 1 + direction) % #months) + 1
+  self:updateHirePanel()
+end
+
+function ContractorModSettingsFrame:updateHirePanel()
+  local contractType = ContractorMod.CONTRACT_TYPES[self.hireTypeIndex] or ContractorMod.CONTRACT_TYPES[1]
+  if contractType == nil then
+    return
+  end
+  local typeValue = self:getDescendantByName("hireTypeValue")
+  if typeValue ~= nil then
+    typeValue:setText(ContractorMod:getContractOptionText(contractType))
+  end
+  local months = ContractorMod:getContractDurationMonths(contractType)
+  local durationValue = self:getDescendantByName("hireDurationValue")
+  local durationPrev = self:getDescendantByName("hireDurationPrev")
+  local durationNext = self:getDescendantByName("hireDurationNext")
+  if #months == 0 then
+    if durationValue ~= nil then
+      durationValue:setText(g_i18n:getText("ContractorMod_CONTRACT_RANGE_INDEFINITE"))
+    end
+    if durationPrev ~= nil then
+      durationPrev:setDisabled(true)
+    end
+    if durationNext ~= nil then
+      durationNext:setDisabled(true)
+    end
+  else
+    if self.hireDurationIndex > #months then
+      self.hireDurationIndex = 1
+    end
+    if durationValue ~= nil then
+      durationValue:setText(ContractorMod:getContractDurationText(months[self.hireDurationIndex]))
+    end
+    if durationPrev ~= nil then
+      durationPrev:setDisabled(false)
+    end
+    if durationNext ~= nil then
+      durationNext:setDisabled(false)
+    end
+  end
+  local salaryText = self:getDescendantByName("hireSalaryText")
+  if salaryText ~= nil then
+    local ruleKey = "ContractorMod_CONTRACT_RULE_EARLY"
+    if contractType.type == "indefinite" then
+      ruleKey = "ContractorMod_CONTRACT_RULE_NOTICE"
+    end
+    local salary = ContractorMod:formatMoney(contractType.salary) .. "/" .. g_i18n:getText("ContractorMod_MONTH_ABBR")
+    salaryText:setText(string.format(g_i18n:getText("ContractorMod_SALARY_LABEL"), salary) .. " - " .. g_i18n:getText(ruleKey))
+  end
+end
+
+function ContractorModSettingsFrame:onClickHireConfirm()
+  local contractType = ContractorMod.CONTRACT_TYPES[self.hireTypeIndex]
+  if contractType == nil then
+    return
+  end
+  local contractMonths = nil
+  local months = ContractorMod:getContractDurationMonths(contractType)
+  if #months > 0 then
+    contractMonths = months[self.hireDurationIndex]
+  end
+  ContractorMod:addWorker(contractType.type, contractMonths)
+  self:onClickHireCancel()
   self:updateWorkerRows()
 end
 

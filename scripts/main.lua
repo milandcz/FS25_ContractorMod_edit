@@ -1,4 +1,5 @@
 source(Utils.getFilename("scripts/cmAIHotspot.lua", g_currentModDirectory))
+source(Utils.getFilename("scripts/cmEconomy.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/cmActivatableObjectsSystem.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/cmEnterable.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/cmEnterablePassenger.lua", g_currentModDirectory))
@@ -17,6 +18,7 @@ source(Utils.getFilename("scripts/cmWorkshopScreen.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/ContractorMod.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/ContractorModWorker.lua", g_currentModDirectory))
 source(Utils.getFilename("scripts/cmSettingsFrame.lua", g_currentModDirectory))
+source(Utils.getFilename("scripts/cmHireDialog.lua", g_currentModDirectory))
 -- source(Utils.getFilename("scripts/ContractorModTestRunner.lua", g_currentModDirectory))
 -- TODO:
 -- Using first person camera when driving can lead to activate passenger camera if any, then crash

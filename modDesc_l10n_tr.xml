@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+﻿<?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <l10n>
     <texts>
         <text name="input_ContractorMod_NEXTWORKER" text="Sonraki işçiye geç" />
@@ -21,5 +21,46 @@
         <text name="ContractorMod_SEAT_SWITCH_DISABLED" text="ContractorMod ile koltuk değiştirme devre dışı bırakıldı" />
         <text name="ContractorMod_FIRE_CONFIRM" text="%s adlı işçiyi gerçekten kovmak istiyor musun?" />
         <text name="ContractorMod_PLAYER_WORKER" text="#1 numaralı işçi oyuncu karakteridir ve kovulamaz" />
+        <text name="ContractorMod_COL_CONTRACT" text="Contract" />
+        <text name="ContractorMod_CONTRACT_TYPE_SHORT" text="Short-term" />
+        <text name="ContractorMod_CONTRACT_TYPE_LONG" text="Long-term" />
+        <text name="ContractorMod_CONTRACT_TYPE_INDEFINITE" text="Indefinite" />
+        <text name="ContractorMod_CONTRACT_RANGE_SHORT" text="1–3 months" />
+        <text name="ContractorMod_CONTRACT_RANGE_LONG" text="1–2 years" />
+        <text name="ContractorMod_CONTRACT_RANGE_INDEFINITE" text="unlimited" />
+        <text name="ContractorMod_CONTRACT_RULE_EARLY" text="early termination pays the remaining months" />
+        <text name="ContractorMod_CONTRACT_RULE_NOTICE" text="dismissal has a 2-month notice period" />
+        <text name="ContractorMod_CONTRACT_OPTION" text="%s (%s) – salary %s/%s – %s" />
+        <text name="ContractorMod_HIRE_CONTRACT_TITLE" text="Hire worker – contract type" />
+        <text name="ContractorMod_HIRE_CONTRACT_MESSAGE" text="Choose the contract type for the new worker. The monthly salary is shown for each type." />
+        <text name="ContractorMod_HIRE_DURATION_TITLE" text="Contract length" />
+        <text name="ContractorMod_HIRE_DURATION_MESSAGE" text="Choose the contract length. Monthly salary: %s" />
+        <text name="ContractorMod_MONTH_1" text="%d month" />
+        <text name="ContractorMod_MONTHS_2_4" text="%d months" />
+        <text name="ContractorMod_MONTHS_5" text="%d months" />
+        <text name="ContractorMod_YEAR_1" text="%d year" />
+        <text name="ContractorMod_YEARS_2_4" text="%d years" />
+        <text name="ContractorMod_YEARS_5" text="%d years" />
+        <text name="ContractorMod_MONTH_ABBR" text="mo." />
+        <text name="ContractorMod_CONTRACT_FOR" text="for %s" />
+        <text name="ContractorMod_CONTRACT_PLAYER" text="player character (no salary)" />
+        <text name="ContractorMod_CONTRACT_FIXED" text="%s: %d/%d months left – %s" />
+        <text name="ContractorMod_CONTRACT_INDEFINITE_INFO" text="%s – %s" />
+        <text name="ContractorMod_CONTRACT_NOTICE" text="%s – %d months notice left – %s" />
+        <text name="ContractorMod_WORKER_HIRED_CONTRACT" text="Worker %s hired (%s, salary %s/%s)" />
+        <text name="ContractorMod_SALARY_PAID" text="Paid employee salaries: %s" />
+        <text name="ContractorMod_CONTRACT_PAYOUT" text="Early contract termination of %s – payout of the remaining %d months (%s)" />
+        <text name="ContractorMod_NOTICE_STARTED" text="%s: %d-month notice period started – actual dismissal only after that" />
+        <text name="ContractorMod_NOTICE_CANCELLED" text="Notice for %s cancelled" />
+        <text name="ContractorMod_FIRE_CONFIRM_PAYOUT" text="Fire %s? Early contract termination – payout of the remaining %d months (%s)." />
+        <text name="ContractorMod_FIRE_CONFIRM_NOTICE" text="Fire %s? A %d-month notice period will start." />
+        <text name="ContractorMod_FIRE_CANCEL_NOTICE" text="Cancel the notice for %s?" />
+        <text name="ContractorMod_CANCEL" text="Cancel" />
+        <text name="ContractorMod_CONTRACT_TYPE_LABEL" text="Contract type" />
+        <text name="ContractorMod_SALARY_LABEL" text="Monthly salary: %s" />
+        <text name="ContractorMod_CONTRACT_ABBR_SHORT" text="K" />
+        <text name="ContractorMod_CONTRACT_ABBR_LONG" text="D" />
+        <text name="ContractorMod_CONTRACT_ABBR_INDEFINITE" text="N" />
+        <text name="ContractorMod_HIRE_WORKER_LABEL" text="Character" />
     </texts>
 </l10n>

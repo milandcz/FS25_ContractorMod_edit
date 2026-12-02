@@ -3,6 +3,15 @@ ContractorMod.debug = false --true --
 ContractorMod.MAX_WORKERS = 10
 ContractorMod.MIN_WORKERS = 1
 ContractorMod.PLAYER_WORKER_INDEX = 1
+ContractorMod.CONTRACT_TYPES = {
+  { type = "short", nameKey = "ContractorMod_CONTRACT_TYPE_SHORT", salary = 4000, minMonths = 1, maxMonths = 3 },
+  { type = "long", nameKey = "ContractorMod_CONTRACT_TYPE_LONG", salary = 3000, minMonths = 12, maxMonths = 24 },
+  { type = "indefinite", nameKey = "ContractorMod_CONTRACT_TYPE_INDEFINITE", salary = 2000, noticeMonths = 2 }
+}
+ContractorMod.CONTRACT_TYPES_BY_TYPE = {}
+for _, contractType in ipairs(ContractorMod.CONTRACT_TYPES) do
+  ContractorMod.CONTRACT_TYPES_BY_TYPE[contractType.type] = contractType
+end
 
 -- KO: Driver exists with passenger
 local modDirectory = g_currentModDirectory
@@ -66,6 +75,7 @@ function ContractorMod:init()
     ContractorMod.displayPlayerNames = true
     ContractorMod.enablePassenger = false
     ContractorMod.registeredActivatables = {}
+    ContractorMod.lastSalaryMonth = nil
 
     self:registerXmlSchema()
 
@@ -192,6 +202,10 @@ function ContractorMod:initFromSave()
         style:loadFromXMLFile(xml, key..".style")
         local worker = ContractorModWorker:new(name, i, style)
         worker.poolId = xml:getInt(key.."#poolId")
+        worker.contractType = xml:getString(key.."#contractType")
+        worker.contractMonths = xml:getInt(key.."#contractMonths")
+        worker.contractStartDay = xml:getInt(key.."#contractStartDay")
+        worker.noticeEndDay = xml:getInt(key.."#noticeEndDay")
         if ContractorMod.debug then print(pos) end
         local posVector = string.getVector(pos)
         if ContractorMod.debug then print("posVector "..tostring(posVector)) end
@@ -240,6 +254,7 @@ function ContractorMod:initFromSave()
     ContractorMod.displayPlayerNames = Utils.getNoNil(xml:getBool(xmlKey .. string.format("#displayPlayerNames")), true)
     ContractorMod.enablePassenger = Utils.getNoNil(xml:getBool("ContractorMod.workers#enablePassenger"), false)
     ContractorMod.numWorkers = #ContractorMod.workers
+    ContractorMod.lastSalaryMonth = xml:getInt("ContractorMod.workers#lastSalaryMonth")
     xml:delete()
     -- Resolve pool ids for workers loaded from an older savegame without poolId (match by name)
     local pool = self:getCharacterPool()
@@ -252,6 +267,7 @@ function ContractorMod:initFromSave()
           end
         end
       end
+      self:initWorkerContract(worker)
     end
     return ContractorMod.numWorkers > 0
   end
@@ -293,6 +309,9 @@ function ContractorMod:initFromParameters()
       -- worker.z = posVector[3]
       -- worker.yaw = tonumber(yaw) or 0.0
       table.insert(ContractorMod.workers, worker)
+    end
+    for _, worker in pairs(ContractorMod.workers) do
+      self:initWorkerContract(worker)
     end
     xmlKey = "ContractorMod.displaySettings.characterName"
     ContractorMod.displaySettings = {}
@@ -356,6 +375,11 @@ function ContractorMod:registerXmlSchema()
   ContractorMod.xmlSchema:register(XMLValueType.STRING, "ContractorMod.workers.worker(?)#yaw", "Rotation (yaw) of worker", nil, true)
   ContractorMod.xmlSchema:register(XMLValueType.STRING, "ContractorMod.workers.worker(?)#vehicleID", "ID of vehicle if any", nil, true)
   ContractorMod.xmlSchema:register(XMLValueType.INT, "ContractorMod.workers.worker(?)#poolId", "Index of the character in the xml pool", nil, false)
+  ContractorMod.xmlSchema:register(XMLValueType.STRING, "ContractorMod.workers.worker(?)#contractType", "Contract type of the worker", nil, false)
+  ContractorMod.xmlSchema:register(XMLValueType.INT, "ContractorMod.workers.worker(?)#contractMonths", "Contract length in months", nil, false)
+  ContractorMod.xmlSchema:register(XMLValueType.INT, "ContractorMod.workers.worker(?)#contractStartDay", "Monotonic day the contract started", nil, false)
+  ContractorMod.xmlSchema:register(XMLValueType.INT, "ContractorMod.workers.worker(?)#noticeEndDay", "Monotonic day the notice period ends", nil, false)
+  ContractorMod.xmlSchema:register(XMLValueType.INT, "ContractorMod.workers#lastSalaryMonth", "Last month index salaries were paid for", nil, false)
   PlayerStyle.registerSavegameXMLPaths(ContractorMod.xmlSchema, "ContractorMod.workers.worker(?).style")
 end
 
@@ -497,6 +521,9 @@ function ContractorMod:update(dt)
         currentWorker.display_x, currentWorker.display_y, currentWorker.display_z = g_localPlayer:getPosition()
       end
     end
+  end
+  if g_currentMission ~= nil and g_currentMission.getIsServer ~= nil and g_currentMission:getIsServer() then
+    self:updateSalariesAndNotices()
   end
 end
 
@@ -701,7 +728,316 @@ function ContractorMod:isCharacterPoolEntryUsed(entry)
   return false
 end
 
-function ContractorMod:addWorker()
+function ContractorMod:getDaysPerMonth()
+  if g_currentMission ~= nil and g_currentMission.environment ~= nil then
+    local ok, value = pcall(function() return g_currentMission.environment.daysPerPeriod end)
+    if ok and type(value) == "number" and value > 0 then
+      return value
+    end
+  end
+  return 1
+end
+
+function ContractorMod:getEnvironment()
+  if g_currentMission ~= nil and g_currentMission.environment ~= nil then
+    return g_currentMission.environment
+  end
+  return nil
+end
+
+-- Monotonic day counter across months/years (contract lengths and notice periods depend on it)
+function ContractorMod:getMonotonicDay()
+  local env = self:getEnvironment()
+  if env ~= nil then
+    local ok, day = pcall(function() return env.currentMonotonicDay end)
+    if ok and type(day) == "number" and day >= 0 then
+      return day
+    end
+    local ok2, year, month, day2 = pcall(function() return env.currentYear, env.currentMonth, env.currentDay end)
+    if ok2 and type(year) == "number" and type(month) == "number" and type(day2) == "number" and year >= 1 and month >= 1 then
+      return ((year - 1) * 12 + (month - 1)) * self:getDaysPerMonth() + day2
+    end
+  end
+  return 0
+end
+
+-- Absolute month index (year-1)*12 + (month-1), independent of daysPerPeriod changes
+function ContractorMod:getCurrentMonthIndex()
+  local env = self:getEnvironment()
+  if env ~= nil then
+    local ok, year, month = pcall(function() return env.currentYear, env.currentMonth end)
+    if ok and type(year) == "number" and type(month) == "number" and year >= 1 and month >= 1 then
+      return (year - 1) * 12 + (month - 1)
+    end
+  end
+  return math.floor(self:getMonotonicDay() / self:getDaysPerMonth())
+end
+
+function ContractorMod:formatMoney(amount)
+  amount = tonumber(amount) or 0
+  local digits = tostring(math.floor(math.abs(amount)))
+  local parts = {}
+  while #digits > 3 do
+    table.insert(parts, 1, string.sub(digits, -3))
+    digits = string.sub(digits, 1, -4)
+  end
+  table.insert(parts, 1, digits)
+  local sign = ""
+  if amount < 0 then
+    sign = "-"
+  end
+  return sign .. table.concat(parts, " ")
+end
+
+function ContractorMod:getMonthsText(months)
+  months = tonumber(months) or 0
+  if months == 1 then
+    return string.format(g_i18n:getText("ContractorMod_MONTH_1"), months)
+  elseif months >= 2 and months <= 4 then
+    return string.format(g_i18n:getText("ContractorMod_MONTHS_2_4"), months)
+  end
+  return string.format(g_i18n:getText("ContractorMod_MONTHS_5"), months)
+end
+
+function ContractorMod:getYearsText(years)
+  years = tonumber(years) or 0
+  if years == 1 then
+    return string.format(g_i18n:getText("ContractorMod_YEAR_1"), years)
+  elseif years >= 2 and years <= 4 then
+    return string.format(g_i18n:getText("ContractorMod_YEARS_2_4"), years)
+  end
+  return string.format(g_i18n:getText("ContractorMod_YEARS_5"), years)
+end
+
+function ContractorMod:initWorkerContract(worker)
+  if worker == nil then
+    return
+  end
+  if worker.index == ContractorMod.PLAYER_WORKER_INDEX then
+    worker.contractType = nil
+    worker.contractMonths = nil
+    worker.contractStartDay = nil
+    worker.noticeEndDay = nil
+    return
+  end
+  if worker.contractType == nil or ContractorMod.CONTRACT_TYPES_BY_TYPE[worker.contractType] == nil then
+    worker.contractType = "indefinite"
+  end
+  local contractType = ContractorMod.CONTRACT_TYPES_BY_TYPE[worker.contractType]
+  if contractType.type == "indefinite" then
+    worker.contractMonths = nil
+    worker.contractStartDay = nil
+  else
+    if worker.contractMonths == nil then
+      worker.contractMonths = contractType.minMonths
+    end
+    worker.contractMonths = math.max(contractType.minMonths, math.min(contractType.maxMonths, worker.contractMonths))
+    if worker.contractStartDay == nil then
+      worker.contractStartDay = self:getMonotonicDay()
+    end
+  end
+end
+
+function ContractorMod:getContractType(worker)
+  if worker == nil or worker.index == ContractorMod.PLAYER_WORKER_INDEX then
+    return nil
+  end
+  return ContractorMod.CONTRACT_TYPES_BY_TYPE[worker.contractType] or ContractorMod.CONTRACT_TYPES_BY_TYPE["indefinite"]
+end
+
+function ContractorMod:getWorkerSalary(worker)
+  local contractType = self:getContractType(worker)
+  if contractType == nil then
+    return 0
+  end
+  return contractType.salary
+end
+
+function ContractorMod:getRemainingContractMonths(worker)
+  if worker == nil or worker.contractType == nil or worker.contractMonths == nil or worker.contractStartDay == nil then
+    return 0
+  end
+  if worker.contractType == "indefinite" then
+    return 0
+  end
+  local daysPerMonth = self:getDaysPerMonth()
+  local endDay = worker.contractStartDay + worker.contractMonths * daysPerMonth
+  local currentDay = self:getMonotonicDay()
+  if currentDay >= endDay then
+    return 0
+  end
+  return math.max(1, math.ceil((endDay - currentDay) / daysPerMonth))
+end
+
+function ContractorMod:getPlayerFarmId()
+  local farmId = nil
+  if g_currentMission ~= nil then
+    if g_currentMission.player ~= nil and g_currentMission.player.farmId ~= nil then
+      farmId = g_currentMission.player.farmId
+    elseif g_currentMission.playerFarmId ~= nil then
+      farmId = g_currentMission.playerFarmId
+    end
+  end
+  if farmId == nil and g_localPlayer ~= nil and g_localPlayer.farmId ~= nil then
+    farmId = g_localPlayer.farmId
+  end
+  return farmId or 1
+end
+
+function ContractorMod:chargeMoney(amount)
+  if g_currentMission == nil or g_currentMission.addMoney == nil or type(amount) ~= "number" or amount == 0 then
+    return
+  end
+  -- MoneyType.AI books the charge under "vyplaty" (wages) in the finance menu;
+  -- the cmEconomy hook lets our own AI charges through via allowAICharge
+  local moneyType = nil
+  if MoneyType ~= nil and MoneyType.AI ~= nil then
+    moneyType = MoneyType.AI
+  end
+  if cmEconomy ~= nil then
+    cmEconomy.allowAICharge = true
+  end
+  pcall(g_currentMission.addMoney, g_currentMission, amount, self:getPlayerFarmId(), moneyType, true, true)
+  if cmEconomy ~= nil then
+    cmEconomy.allowAICharge = false
+  end
+end
+
+function ContractorMod:payWorkerSalary(worker, months)
+  local salary = self:getWorkerSalary(worker)
+  if salary <= 0 or months <= 0 then
+    return 0
+  end
+  self:chargeMoney(-salary * months)
+  return salary * months
+end
+
+function ContractorMod:updateSalariesAndNotices()
+  if ContractorMod.workers == nil then
+    return
+  end
+  local monthIndex = self:getCurrentMonthIndex()
+  if monthIndex > 0 then
+    if ContractorMod.lastSalaryMonth == nil then
+      ContractorMod.lastSalaryMonth = monthIndex
+    elseif monthIndex > ContractorMod.lastSalaryMonth then
+      local months = monthIndex - ContractorMod.lastSalaryMonth
+      local total = 0
+      for _, worker in ipairs(ContractorMod.workers) do
+        total = total + self:payWorkerSalary(worker, months)
+      end
+      ContractorMod.lastSalaryMonth = monthIndex
+      if total > 0 then
+        ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_SALARY_PAID"), self:formatMoney(total)))
+      end
+    end
+  end
+  local day = self:getMonotonicDay()
+  for i = #ContractorMod.workers, 1, -1 do
+    local worker = ContractorMod.workers[i]
+    if worker ~= nil and worker.noticeEndDay ~= nil and day >= worker.noticeEndDay and #ContractorMod.workers > ContractorMod.MIN_WORKERS and self:getWorkerVehicle(worker) == nil then
+      self:removeWorker(i, true)
+    end
+  end
+end
+
+function ContractorMod:getWorkerContractText(worker)
+  if worker == nil then
+    return ""
+  end
+  if worker.index == ContractorMod.PLAYER_WORKER_INDEX then
+    return g_i18n:getText("ContractorMod_CONTRACT_PLAYER")
+  end
+  local contractType = self:getContractType(worker)
+  local typeName = g_i18n:getText("ContractorMod_CONTRACT_ABBR_" .. string.upper(contractType.type))
+  local salaryText = self:formatMoney(contractType.salary) .. "/" .. g_i18n:getText("ContractorMod_MONTH_ABBR")
+  if worker.contractType == "indefinite" then
+    if worker.noticeEndDay ~= nil then
+      local remainingDays = math.max(0, worker.noticeEndDay - self:getMonotonicDay())
+      local remainingMonths = math.max(1, math.ceil(remainingDays / self:getDaysPerMonth()))
+      return string.format(g_i18n:getText("ContractorMod_CONTRACT_NOTICE"), typeName, remainingMonths, salaryText)
+    end
+    return string.format(g_i18n:getText("ContractorMod_CONTRACT_INDEFINITE_INFO"), typeName, salaryText)
+  end
+  local totalMonths = worker.contractMonths or contractType.minMonths
+  local remainingMonths = self:getRemainingContractMonths(worker)
+  return string.format(g_i18n:getText("ContractorMod_CONTRACT_FIXED"), typeName, remainingMonths, totalMonths, salaryText)
+end
+
+function ContractorMod:getContractDescription(contractType, contractMonths)
+  if contractType == nil or contractType.type == "indefinite" or contractMonths == nil then
+    if contractType == nil then
+      return ""
+    end
+    return g_i18n:getText(contractType.nameKey)
+  end
+  return g_i18n:getText(contractType.nameKey) .. " " .. string.format(g_i18n:getText("ContractorMod_CONTRACT_FOR"), self:getMonthsText(contractMonths))
+end
+
+-- One-line description of a contract type for the hire panel (name, range, salary, rule)
+function ContractorMod:getContractOptionText(contractType)
+  if contractType == nil then
+    return ""
+  end
+  local rangeKey = "ContractorMod_CONTRACT_RANGE_" .. string.upper(contractType.type)
+  local ruleKey = "ContractorMod_CONTRACT_RULE_EARLY"
+  if contractType.type == "indefinite" then
+    ruleKey = "ContractorMod_CONTRACT_RULE_NOTICE"
+  end
+  return string.format(g_i18n:getText("ContractorMod_CONTRACT_OPTION"), g_i18n:getText(contractType.nameKey), g_i18n:getText(rangeKey), self:formatMoney(contractType.salary), g_i18n:getText("ContractorMod_MONTH_ABBR"), g_i18n:getText(ruleKey))
+end
+
+-- Selectable contract lengths in months (empty for indefinite contracts)
+function ContractorMod:getContractDurationMonths(contractType)
+  local months = {}
+  if contractType == nil or contractType.type == "indefinite" then
+    return months
+  end
+  for m = contractType.minMonths, contractType.maxMonths do
+    if contractType.type == "long" then
+      if m % 6 == 0 then
+        table.insert(months, m)
+      end
+    else
+      table.insert(months, m)
+    end
+  end
+  return months
+end
+
+-- Label for one selectable contract length, e.g. "12 months (1 year)"
+function ContractorMod:getContractDurationText(months)
+  if type(months) ~= "number" then
+    return ""
+  end
+  local text = self:getMonthsText(months)
+  if months % 12 == 0 then
+    text = text .. " (" .. self:getYearsText(months / 12) .. ")"
+  end
+  return text
+end
+
+-- All not-yet-used character pool entries (for the hire dialog worker selector)
+function ContractorMod:getFreePoolEntries()
+  local available = {}
+  for _, entry in ipairs(self:getCharacterPool()) do
+    if not self:isCharacterPoolEntryUsed(entry) then
+      table.insert(available, entry)
+    end
+  end
+  return available
+end
+
+-- Random not-yet-used character pool entry
+function ContractorMod:getRandomFreePoolEntry()
+  local available = self:getFreePoolEntries()
+  if #available > 0 then
+    return available[math.random(1, #available)]
+  end
+  return nil
+end
+
+function ContractorMod:addWorker(contractType, contractMonths, poolEntry)
   if ContractorMod.workers == nil or #ContractorMod.workers >= ContractorMod.MAX_WORKERS or ContractorMod:getFreeNPCIndex() == nil then
     ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_MAX_WORKERS"), ContractorMod.MAX_WORKERS))
     return nil
@@ -709,21 +1045,29 @@ function ContractorMod:addWorker()
   local index = #ContractorMod.workers + 1
   local name = string.format(g_i18n:getText("ContractorMod_WORKER"), index)
   local workerStyle = g_helperManager:getRandomHelperStyle()
-  local poolEntry = nil
-  local available = {}
-  for _, entry in ipairs(self:getCharacterPool()) do
-    if not self:isCharacterPoolEntryUsed(entry) then
-      table.insert(available, entry)
-    end
+  if poolEntry == nil then
+    poolEntry = self:getRandomFreePoolEntry()
   end
-  if #available > 0 then
-    poolEntry = available[math.random(1, #available)]
+  if poolEntry ~= nil then
     name = poolEntry.name
     workerStyle = poolEntry.style
   end
   local worker = ContractorModWorker:new(name, index, workerStyle)
   if poolEntry ~= nil then
     worker.poolId = poolEntry.id
+  end
+  worker.contractType = nil
+  worker.contractMonths = nil
+  worker.contractStartDay = nil
+  worker.noticeEndDay = nil
+  if index ~= ContractorMod.PLAYER_WORKER_INDEX then
+    local selectedType = ContractorMod.CONTRACT_TYPES_BY_TYPE[contractType] or ContractorMod.CONTRACT_TYPES_BY_TYPE["indefinite"]
+    worker.contractType = selectedType.type
+    if selectedType.type ~= "indefinite" then
+      local months = tonumber(contractMonths) or selectedType.minMonths
+      worker.contractMonths = math.max(selectedType.minMonths, math.min(selectedType.maxMonths, math.floor(months)))
+      worker.contractStartDay = self:getMonotonicDay()
+    end
   end
   if worker.npc == nil then
     ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_MAX_WORKERS"), ContractorMod.MAX_WORKERS), true)
@@ -757,11 +1101,16 @@ function ContractorMod:addWorker()
   g_npcManager:addSpot(spot)
   worker.npc:setSpot(spot)
   worker:setYawInstant(worker.yaw)
-  ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_WORKER_HIRED"), worker.name))
+  local hiredContractType = self:getContractType(worker)
+  if hiredContractType ~= nil then
+    ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_WORKER_HIRED_CONTRACT"), worker.name, self:getContractDescription(hiredContractType, worker.contractMonths), self:formatMoney(hiredContractType.salary), g_i18n:getText("ContractorMod_MONTH_ABBR")))
+  else
+    ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_WORKER_HIRED"), worker.name))
+  end
   return worker
 end
 
-function ContractorMod:removeWorker(index)
+function ContractorMod:removeWorker(index, force)
   index = tonumber(index)
   if ContractorMod.workers == nil or index == nil then
     return false
@@ -781,6 +1130,29 @@ function ContractorMod:removeWorker(index)
   if ContractorMod:getWorkerVehicle(worker) ~= nil then
     ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_WORKER_IN_VEHICLE"), worker.name))
     return false
+  end
+  if not force then
+    if worker.noticeEndDay ~= nil then
+      worker.noticeEndDay = nil
+      ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_NOTICE_CANCELLED"), worker.name))
+      return false
+    end
+    local contractType = self:getContractType(worker)
+    if contractType ~= nil then
+      if contractType.type == "indefinite" then
+        worker.noticeEndDay = self:getMonotonicDay() + contractType.noticeMonths * self:getDaysPerMonth()
+        ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_NOTICE_STARTED"), worker.name, contractType.noticeMonths))
+        return true
+      end
+      local remainingMonths = self:getRemainingContractMonths(worker)
+      if remainingMonths > 0 then
+        local payout = remainingMonths * contractType.salary
+        self:chargeMoney(-payout)
+        ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_CONTRACT_PAYOUT"), worker.name, remainingMonths, self:formatMoney(payout)))
+      end
+    end
+  else
+    worker.noticeEndDay = nil
   end
   if index == ContractorMod.currentID then
     local target = nil
