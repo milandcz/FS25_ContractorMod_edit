@@ -888,11 +888,19 @@ function ContractorMod:chargeMoney(amount)
   if g_currentMission == nil or g_currentMission.addMoney == nil or type(amount) ~= "number" or amount == 0 then
     return
   end
+  -- MoneyType.AI books the charge under "vyplaty" (wages) in the finance menu;
+  -- the cmEconomy hook lets our own AI charges through via allowAICharge
   local moneyType = nil
-  if MoneyType ~= nil and MoneyType.OTHER ~= nil then
-    moneyType = MoneyType.OTHER
+  if MoneyType ~= nil and MoneyType.AI ~= nil then
+    moneyType = MoneyType.AI
+  end
+  if cmEconomy ~= nil then
+    cmEconomy.allowAICharge = true
   end
   pcall(g_currentMission.addMoney, g_currentMission, amount, self:getPlayerFarmId(), moneyType, true, true)
+  if cmEconomy ~= nil then
+    cmEconomy.allowAICharge = false
+  end
 end
 
 function ContractorMod:payWorkerSalary(worker, months)

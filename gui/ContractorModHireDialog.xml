@@ -53,6 +53,12 @@
             <textAlignment value="center"/>
             <textVerticalAlignment value="middle"/>
         </Profile>
+        <Profile name="cmDlgContent" extends="fs25_dialogContentContainer">
+            <imageColor value="0 0 0 0"/>
+        </Profile>
+        <Profile name="cmDlgButtonBox" extends="fs25_dialogButtonBox">
+            <imageColor value="0 0 0 0"/>
+        </Profile>
         <Profile name="cmDlgButton" extends="baseReference" with="anchorTopLeft">
             <height value="40px"/>
             <imageColor value="0 0 0 0"/>
@@ -72,7 +78,7 @@
         <ThreePartBitmap profile="fs25_dialogBgMiddle" />
         <ThreePartBitmap profile="fs25_dialogBgTop" />
         <ThreePartBitmap profile="fs25_dialogBgBottom" />
-        <GuiElement profile="fs25_dialogContentContainer">
+        <GuiElement profile="cmDlgContent">
             <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="1160px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
             <GuiElement profile="cmDlgRow" position="0px -58px" size="1180px 44px">
                 <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_WORKER_LABEL"/>
@@ -94,7 +100,7 @@
             </GuiElement>
             <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="1160px 40px"/>
         </GuiElement>
-        <BoxLayout profile="fs25_dialogButtonBox">
+        <BoxLayout profile="cmDlgButtonBox">
             <Button profile="cmDlgButton" size="200px 40px" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>
             <Button profile="cmDlgButton" size="220px 40px" text="$l10n_ContractorMod_HIRE" onClick="onClickConfirm"/>
         </BoxLayout>

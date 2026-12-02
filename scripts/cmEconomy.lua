@@ -1,7 +1,11 @@
 cmEconomy = {}
 
+-- Set to true while the mod itself charges a MoneyType.AI amount (employee
+-- salaries) so the hook below lets it through and books it under "vyplaty"
+cmEconomy.allowAICharge = false
+
 -- All work (CoursePlay, AutoDrive, FollowMe, vanilla hired worker) is free:
--- skip every AI wage charge (MoneyType.AI) on the mission
+-- skip every AI wage charge (MoneyType.AI) on the mission, except our own salary charges
 function cmEconomy:addMoney(superfunc, self, amount, farmId, moneyType, ...)
   if type(self) == "number" then
     -- dot-call like FSBaseMission.addMoney(amount, farmId, moneyType, ...):
@@ -11,7 +15,7 @@ function cmEconomy:addMoney(superfunc, self, amount, farmId, moneyType, ...)
     amount = self
     self = g_currentMission
   end
-  if MoneyType ~= nil and moneyType ~= nil and moneyType == MoneyType.AI then
+  if MoneyType ~= nil and moneyType ~= nil and moneyType == MoneyType.AI and not cmEconomy.allowAICharge then
     return
   end
   if type(self) == "number" then
