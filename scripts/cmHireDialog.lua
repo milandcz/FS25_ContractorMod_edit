@@ -1,3 +1,5 @@
+local cmModDirectory = g_currentModDirectory
+
 ContractorModHireDialog = {}
 if MessageDialog ~= nil then
   ContractorModHireDialog._mt = Class(ContractorModHireDialog, MessageDialog)
@@ -142,9 +144,9 @@ function ContractorModHireDialog.show(onDone, workerName)
   if dialog == nil or not loaded then
     local ok, err = pcall(function()
       dialog = ContractorModHireDialog.new(onDone, workerName)
-      g_gui:loadGui(Utils.getFilename("gui/ContractorModHireDialog.xml", g_currentModDirectory), ContractorModHireDialog.GUI_NAME, dialog)
+      g_gui:loadGui(Utils.getFilename("gui/ContractorModHireDialog.xml", cmModDirectory), ContractorModHireDialog.GUI_NAME, dialog)
     end)
-    if not ok or dialog == nil then
+    if not ok or dialog == nil or g_gui.guis == nil or g_gui.guis[ContractorModHireDialog.GUI_NAME] == nil then
       print("ContractorMod: could not load hire dialog gui: " .. tostring(err))
       return false
     end
