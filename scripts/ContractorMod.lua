@@ -76,6 +76,7 @@ function ContractorMod:init()
     ContractorMod.enablePassenger = false
     ContractorMod.registeredActivatables = {}
     ContractorMod.lastSalaryMonth = nil
+    self.salaryRetryAt = nil
 
     self:registerXmlSchema()
 
@@ -885,31 +886,30 @@ function ContractorMod:getPlayerFarmId()
 end
 
 function ContractorMod:chargeMoney(amount)
-  if g_currentMission == nil or g_currentMission.addMoney == nil or type(amount) ~= "number" or amount == 0 then
-    return
+  local mission = g_currentMission
+  local moneyType = MoneyType ~= nil and MoneyType.AI or nil
+  if mission == nil or type(mission.addMoney) ~= "function" or moneyType == nil or type(amount) ~= "number" or amount == 0 then
+    return false
   end
-  -- MoneyType.AI books the charge under "vyplaty" (wages) in the finance menu;
-  -- the cmEconomy hook lets our own AI charges through via allowAICharge
-  local moneyType = nil
-  if MoneyType ~= nil and MoneyType.AI ~= nil then
-    moneyType = MoneyType.AI
-  end
-  if cmEconomy ~= nil then
-    cmEconomy.allowAICharge = true
-  end
-  pcall(g_currentMission.addMoney, g_currentMission, amount, self:getPlayerFarmId(), moneyType, true, true)
-  if cmEconomy ~= nil then
-    cmEconomy.allowAICharge = false
-  end
-end
 
-function ContractorMod:payWorkerSalary(worker, months)
-  local salary = self:getWorkerSalary(worker)
-  if salary <= 0 or months <= 0 then
-    return 0
+  -- Let our own deduction through the AI wage filter, then restore its prior state.
+  local farmId = self:getPlayerFarmId()
+  local economy = cmEconomy
+  local previousAllowance
+  if economy ~= nil then
+    previousAllowance = economy.allowAICharge
+    economy.allowAICharge = true
   end
-  self:chargeMoney(-salary * months)
-  return salary * months
+  local ok, result = pcall(mission.addMoney, mission, amount, farmId, moneyType, true, true)
+  if economy ~= nil then
+    economy.allowAICharge = previousAllowance
+  end
+  if not ok or result == false then
+    print("ContractorMod: wage deduction failed: " .. tostring(result))
+    return false
+  end
+  -- The game normally returns no value on success.
+  return true
 end
 
 function ContractorMod:updateSalariesAndNotices()
@@ -921,11 +921,21 @@ function ContractorMod:updateSalariesAndNotices()
     if ContractorMod.lastSalaryMonth == nil then
       ContractorMod.lastSalaryMonth = monthIndex
     elseif monthIndex > ContractorMod.lastSalaryMonth then
+      local now = g_time or 0
+      if self.salaryRetryAt ~= nil and now < self.salaryRetryAt then
+        return
+      end
       local months = monthIndex - ContractorMod.lastSalaryMonth
       local total = 0
       for _, worker in ipairs(ContractorMod.workers) do
-        total = total + self:payWorkerSalary(worker, months)
+        total = total + self:getWorkerSalary(worker) * months
       end
+      -- Charge once so a failed payroll cannot leave a partially paid month.
+      if total > 0 and not self:chargeMoney(-total) then
+        self.salaryRetryAt = now + 5000
+        return
+      end
+      self.salaryRetryAt = nil
       ContractorMod.lastSalaryMonth = monthIndex
       if total > 0 then
         ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_SALARY_PAID"), self:formatMoney(total)))
@@ -1131,6 +1141,7 @@ function ContractorMod:removeWorker(index, force)
     ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_WORKER_IN_VEHICLE"), worker.name))
     return false
   end
+  local payout, payoutMonths = 0, 0
   if not force then
     if worker.noticeEndDay ~= nil then
       worker.noticeEndDay = nil
@@ -1144,12 +1155,8 @@ function ContractorMod:removeWorker(index, force)
         ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_NOTICE_STARTED"), worker.name, contractType.noticeMonths))
         return true
       end
-      local remainingMonths = self:getRemainingContractMonths(worker)
-      if remainingMonths > 0 then
-        local payout = remainingMonths * contractType.salary
-        self:chargeMoney(-payout)
-        ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_CONTRACT_PAYOUT"), worker.name, remainingMonths, self:formatMoney(payout)))
-      end
+      payoutMonths = self:getRemainingContractMonths(worker)
+      payout = payoutMonths * contractType.salary
     end
   else
     worker.noticeEndDay = nil
@@ -1166,6 +1173,12 @@ function ContractorMod:removeWorker(index, force)
       ContractorMod:notify(g_i18n:getText("ContractorMod_SWITCH_FIRST"), true)
       return false
     end
+  end
+  if payout > 0 then
+    if not self:chargeMoney(-payout) then
+      return false
+    end
+    ContractorMod:notify(string.format(g_i18n:getText("ContractorMod_CONTRACT_PAYOUT"), worker.name, payoutMonths, self:formatMoney(payout)))
   end
   if worker.npc ~= nil then
     local spot = worker.npc:getSpot()
