@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUI name="contractorModHireDialog" onOpen="onOpen" onClose="onClose">
     <GuiProfiles>
-        <Profile name="cmDlgBg" extends="dialogBg">
-            <focusedColor value="0 0 0 0"/>
-        </Profile>
         <Profile name="cmDlgTitle" extends="baseReference" with="anchorTopCenter pivotTopCenter">
             <height value="36px"/>
             <imageColor value="0 0 0 0"/>
@@ -64,34 +61,14 @@
             <imageColor value="0 0 0 0"/>
             <focusedColor value="0 0 0 0"/>
         </Profile>
-        <Profile name="cmDlgButtonBox" extends="emptyPanel" with="anchorBottomCenter pivotBottomCenter">
-            <size value="1160px 64px"/>
-            <position value="0px 12px"/>
-            <imageColor value="0 0 0 0"/>
-            <focusedColor value="0 0 0 0"/>
-        </Profile>
-        <Profile name="cmDlgBgBottom" extends="fs25_dialogBgBottom">
-            <imageColor value="1 1 1 0"/>
-        </Profile>
-        <Profile name="cmDlgButton" extends="baseReference" with="anchorTopLeft">
-            <height value="40px"/>
-            <imageColor value="0 0 0 0"/>
-            <textSize value="16px"/>
-            <textBold value="true"/>
-            <textAlignment value="center"/>
-            <textVerticalAlignment value="middle"/>
-            <textColor value="$preset_fs25_colorMainLight"/>
-            <textFocusedColor value="$preset_fs25_colorMainHighlight"/>
-            <textHighlightedColor value="$preset_fs25_colorMainHighlight"/>
-            <textDisabledColor value="$preset_colorDisabled"/>
-        </Profile>
     </GuiProfiles>
     <GuiElement profile="newLayer" />
     <Bitmap profile="dialogFullscreenBg" id="dialogBg" />
-    <GuiElement profile="cmDlgBg" id="dialogElement" size="1200px 500px">
+    <!-- Layout only: let the FS25 slices paint the shell, without a legacy frame. -->
+    <GuiElement profile="emptyPanel" id="dialogElement" size="1200px 500px" position="0px 0px" anchors="0.5 0.5 0.5 0.5" pivot="0.5 0.5">
         <ThreePartBitmap profile="fs25_dialogBgMiddle" />
         <ThreePartBitmap profile="fs25_dialogBgTop" />
-        <ThreePartBitmap profile="cmDlgBgBottom" />
+        <ThreePartBitmap profile="fs25_dialogBgBottom" />
         <GuiElement profile="cmDlgContent">
             <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="1160px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
             <GuiElement profile="cmDlgRow" position="0px -58px" size="1180px 44px">
@@ -114,9 +91,11 @@
             </GuiElement>
             <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="1160px 40px"/>
         </GuiElement>
-        <BoxLayout profile="cmDlgButtonBox" flowDirection="horizontal" numFlows="1">
-            <Button profile="cmDlgButton" size="200px 40px" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>
-            <Button profile="cmDlgButton" size="220px 40px" text="$l10n_ContractorMod_HIRE" onClick="onClickConfirm"/>
+        <!-- Use the same action bar, separator and input prompts as native confirmations. -->
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="buttonOK" text="$l10n_ContractorMod_HIRE" onClick="onClickConfirm"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Button profile="buttonBack" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>
         </BoxLayout>
     </GuiElement>
 </GUI>
