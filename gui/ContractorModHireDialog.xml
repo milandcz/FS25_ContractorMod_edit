@@ -64,9 +64,14 @@
             <imageColor value="0 0 0 0"/>
             <focusedColor value="0 0 0 0"/>
         </Profile>
-        <Profile name="cmDlgButtonBox" extends="fs25_dialogButtonBox">
+        <Profile name="cmDlgButtonBox" extends="emptyPanel" with="anchorBottomCenter pivotBottomCenter">
+            <size value="1160px 64px"/>
+            <position value="0px 12px"/>
             <imageColor value="0 0 0 0"/>
             <focusedColor value="0 0 0 0"/>
+        </Profile>
+        <Profile name="cmDlgBgBottom" extends="fs25_dialogBgBottom">
+            <imageColor value="1 1 1 0"/>
         </Profile>
         <Profile name="cmDlgButton" extends="baseReference" with="anchorTopLeft">
             <height value="40px"/>
@@ -86,7 +91,7 @@
     <GuiElement profile="cmDlgBg" id="dialogElement" size="1200px 500px">
         <ThreePartBitmap profile="fs25_dialogBgMiddle" />
         <ThreePartBitmap profile="fs25_dialogBgTop" />
-        <ThreePartBitmap profile="fs25_dialogBgBottom" />
+        <ThreePartBitmap profile="cmDlgBgBottom" />
         <GuiElement profile="cmDlgContent">
             <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="1160px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
             <GuiElement profile="cmDlgRow" position="0px -58px" size="1180px 44px">
@@ -109,7 +114,7 @@
             </GuiElement>
             <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="1160px 40px"/>
         </GuiElement>
-        <BoxLayout profile="cmDlgButtonBox">
+        <BoxLayout profile="cmDlgButtonBox" flowDirection="horizontal" numFlows="1">
             <Button profile="cmDlgButton" size="200px 40px" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>
             <Button profile="cmDlgButton" size="220px 40px" text="$l10n_ContractorMod_HIRE" onClick="onClickConfirm"/>
         </BoxLayout>
