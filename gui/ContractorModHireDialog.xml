@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUI name="contractorModHireDialog" onOpen="onOpen" onClose="onClose">
+    <GuiProfiles>
+        <Profile name="cmDlgTitle" extends="baseReference" with="anchorTopCenter pivotTopCenter">
+            <height value="36px"/>
+            <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
+            <textSize value="22px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="cmDlgRow" extends="emptyPanel" with="anchorTopCenter pivotTopCenter">
+            <height value="44px"/>
+            <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
+        </Profile>
+        <Profile name="cmDlgLabel" extends="baseReference" with="anchorTopLeft pivotTopLeft">
+            <height value="44px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="16px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+            <focusedColor value="0 0 0 0"/>
+        </Profile>
+        <Profile name="cmDlgValue" extends="cmDlgLabel">
+            <textBold value="false"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+        </Profile>
+        <Profile name="cmDlgNameValue" extends="cmDlgLabel">
+            <textSize value="18px"/>
+            <textColor value="$preset_fs25_colorMainHighlight"/>
+        </Profile>
+        <Profile name="cmDlgArrow" extends="baseReference" with="anchorTopLeft pivotTopLeft">
+            <width value="56px"/>
+            <height value="44px"/>
+            <imageColor value="0 0 0 0"/>
+            <textSize value="20px"/>
+            <textBold value="true"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textFocusedColor value="$preset_fs25_colorMainHighlight"/>
+            <textHighlightedColor value="$preset_fs25_colorMainHighlight"/>
+            <textDisabledColor value="$preset_colorDisabled"/>
+        </Profile>
+        <Profile name="cmDlgSalary" extends="baseReference" with="anchorTopCenter pivotTopCenter">
+            <height value="40px"/>
+            <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
+            <textSize value="15px"/>
+            <textBold value="false"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="cmDlgContent" extends="fs25_dialogContentContainer">
+            <imageColor value="0 0 0 0"/>
+            <focusedColor value="0 0 0 0"/>
+        </Profile>
+    </GuiProfiles>
+    <GuiElement profile="newLayer" />
+    <Bitmap profile="dialogFullscreenBg" id="dialogBg" />
+    <!-- Layout only: let the FS25 slices paint the shell, without a legacy frame. -->
+    <GuiElement profile="emptyPanel" id="dialogElement" size="1200px 500px" position="0px 0px" anchors="0.5 0.5 0.5 0.5" pivot="0.5 0.5">
+        <ThreePartBitmap profile="fs25_dialogBgMiddle" />
+        <ThreePartBitmap profile="fs25_dialogBgTop" />
+        <ThreePartBitmap profile="fs25_dialogBgBottom" />
+        <GuiElement profile="cmDlgContent">
+            <Text id="dialogTitle" profile="cmDlgTitle" position="0px -14px" size="1160px 36px" text="$l10n_ContractorMod_HIRE_CONTRACT_TITLE"/>
+            <GuiElement profile="cmDlgRow" position="0px -58px" size="1180px 44px">
+                <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_WORKER_LABEL"/>
+                <Button id="workerPrev" profile="cmDlgArrow" position="200px 0px" size="56px 44px" text="&lt;" onClick="onClickWorkerPrev"/>
+                <Text id="workerNameText" profile="cmDlgNameValue" position="264px 0px" size="760px 44px"/>
+                <Button id="workerNext" profile="cmDlgArrow" position="1032px 0px" size="56px 44px" text="&gt;" onClick="onClickWorkerNext"/>
+            </GuiElement>
+            <GuiElement profile="cmDlgRow" position="0px -106px" size="1180px 44px">
+                <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_CONTRACT_TYPE_LABEL"/>
+                <Button id="typePrev" profile="cmDlgArrow" position="200px 0px" size="56px 44px" text="&lt;" onClick="onClickTypePrev"/>
+                <Text id="typeValue" profile="cmDlgValue" position="264px 0px" size="760px 44px"/>
+                <Button id="typeNext" profile="cmDlgArrow" position="1032px 0px" size="56px 44px" text="&gt;" onClick="onClickTypeNext"/>
+            </GuiElement>
+            <GuiElement profile="cmDlgRow" position="0px -154px" size="1180px 44px">
+                <Text profile="cmDlgLabel" position="10px 0px" size="180px 44px" text="$l10n_ContractorMod_HIRE_DURATION_TITLE"/>
+                <Button id="durationPrev" profile="cmDlgArrow" position="200px 0px" size="56px 44px" text="&lt;" onClick="onClickDurationPrev"/>
+                <Text id="durationValue" profile="cmDlgValue" position="264px 0px" size="760px 44px"/>
+                <Button id="durationNext" profile="cmDlgArrow" position="1032px 0px" size="56px 44px" text="&gt;" onClick="onClickDurationNext"/>
+            </GuiElement>
+            <Text id="salaryText" profile="cmDlgSalary" position="0px -202px" size="1160px 40px"/>
+        </GuiElement>
+        <!-- Use the same action bar, separator and input prompts as native confirmations. -->
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="buttonOK" text="$l10n_ContractorMod_HIRE" onClick="onClickConfirm"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Button profile="buttonBack" text="$l10n_ContractorMod_CANCEL" onClick="onClickCancel"/>
+        </BoxLayout>
+    </GuiElement>
+</GUI>

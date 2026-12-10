@@ -25,6 +25,10 @@ function ContractorModWorker:new(name, index, workerStyle)
   self.playerStyle = PlayerStyle.new()
   self.playerStyle:copyFrom(workerStyle)
   self.active = true
+  self.contractType = nil
+  self.contractMonths = nil
+  self.contractStartDay = nil
+  self.noticeEndDay = nil
   local colorIndex = ((index - 1) % #Farm.COLORS) + 1
   local npcIndex = index
   if ContractorMod.getFreeNPCIndex ~= nil and ContractorMod.workers ~= nil then

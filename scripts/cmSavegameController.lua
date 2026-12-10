@@ -16,12 +16,27 @@ SavegameController.onSaveComplete = Utils.prependedFunction(SavegameController.o
       local workerKey = rootXmlKey .. ".workers"
       xmlFile:setInt(workerKey.."#numWorkers", ContractorMod.numWorkers)
       xmlFile:setBool(workerKey.."#enablePassenger", ContractorMod.enablePassenger)
+      if ContractorMod.lastSalaryMonth ~= nil then
+        xmlFile:setInt(workerKey.."#lastSalaryMonth", ContractorMod.lastSalaryMonth)
+      end
       for i = 1, ContractorMod.numWorkers do
         local worker = ContractorMod.workers[i]
         local key = string.format(rootXmlKey .. ".workers.worker(%d)", i - 1)
         xmlFile:setString(key.."#name", worker.name)
         if worker.poolId ~= nil then
           xmlFile:setInt(key.."#poolId", worker.poolId)
+        end
+        if worker.contractType ~= nil then
+          xmlFile:setString(key.."#contractType", worker.contractType)
+        end
+        if worker.contractMonths ~= nil then
+          xmlFile:setInt(key.."#contractMonths", worker.contractMonths)
+        end
+        if worker.contractStartDay ~= nil then
+          xmlFile:setInt(key.."#contractStartDay", worker.contractStartDay)
+        end
+        if worker.noticeEndDay ~= nil then
+          xmlFile:setInt(key.."#noticeEndDay", worker.noticeEndDay)
         end
         worker.playerStyle:saveToXMLFile(xmlFile, key .. ".style")
         local x, y, z = ContractorMod:getWorkerPosition(worker)
