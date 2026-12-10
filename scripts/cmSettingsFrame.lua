@@ -5,8 +5,9 @@ local cmModDirectory = g_currentModDirectory
 ContractorModSettingsFrame = {}
 ContractorModSettingsFrame._mt = Class(ContractorModSettingsFrame, TabbedMenuFrameElement)
 ContractorModSettingsFrame.PAGE_NAME = "contractorModSettingsFrame"
-ContractorModSettingsFrame.ICON_UVS = { 0, 0, 512, 512 }
-ContractorModSettingsFrame.ICON_REF = { 512, 512 }
+-- Use a monochrome glyph in the pause menu; keep the mod's cover art separate.
+ContractorModSettingsFrame.MENU_ICON_FILENAME = "gui/contractorMenuIcon.dds"
+ContractorModSettingsFrame.MENU_ICON_SIZE = 64
 
 function ContractorModSettingsFrame.new()
   local self = ContractorModSettingsFrame:superClass().new(nil, ContractorModSettingsFrame._mt)
@@ -34,7 +35,7 @@ end
 function ContractorModSettingsFrame:onGuiSetupFinished()
   ContractorModSettingsFrame:superClass().onGuiSetupFinished(self)
   if self.headerIcon ~= nil and cmModDirectory ~= nil then
-    self.headerIcon:setImageFilename(Utils.getFilename("icon_ContractorMod.dds", cmModDirectory))
+    self.headerIcon:setImageFilename(Utils.getFilename(ContractorModSettingsFrame.MENU_ICON_FILENAME, cmModDirectory))
   end
   if self.headerRowTemplate ~= nil then
     self.headerRowTemplate:setVisible(false)
@@ -439,8 +440,9 @@ function cmSettingsFrame.registerInGameMenuPage()
     menu[frameFieldName] = resolved
     menu.pagingElement:removePageByElement(resolved)
     local _, actualPosition = menu:registerPage(resolved, nil, function() return ContractorMod.workers ~= nil end)
-    local iconFilename = Utils.getFilename("icon_ContractorMod.dds", cmModDirectory)
-    menu:addPageTab(resolved, iconFilename, GuiUtils.getUVs(ContractorModSettingsFrame.ICON_UVS, ContractorModSettingsFrame.ICON_REF))
+    local iconFilename = Utils.getFilename(ContractorModSettingsFrame.MENU_ICON_FILENAME, cmModDirectory)
+    local iconSize = ContractorModSettingsFrame.MENU_ICON_SIZE
+    menu:addPageTab(resolved, iconFilename, GuiUtils.getUVs({ 0, 0, iconSize, iconSize }, { iconSize, iconSize }))
     menu.pagingElement:addPage(string.upper(ContractorModSettingsFrame.PAGE_NAME), resolved, g_i18n:getText("ui_" .. ContractorModSettingsFrame.PAGE_NAME), actualPosition)
     resolved:onGuiSetupFinished()
     menu.pagingElement:updateAbsolutePosition()
