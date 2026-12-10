@@ -21,6 +21,10 @@ function ContractorModSettingsFrame.new()
 end
 
 function ContractorModSettingsFrame:delete()
+  if self.menuHeaderGlyph ~= nil then
+    self.menuHeaderGlyph:delete()
+    self.menuHeaderGlyph = nil
+  end
   if self.headerRow ~= nil then
     self.headerRow:delete()
     self.headerRow = nil
@@ -32,11 +36,33 @@ function ContractorModSettingsFrame:delete()
   ContractorModSettingsFrame:superClass().delete(self)
 end
 
+-- Draw directly over the stock badge, independently of Bitmap IDs or atlas slices.
+function ContractorModSettingsFrame:onDrawMenuHeaderIcon(element)
+  local badge = element.parent
+  if badge == nil or cmModDirectory == nil then
+    return
+  end
+
+  local x1, y1, x2, y2 = badge:getBorders()
+  local width, height = (x2 - x1) * 0.76, (y2 - y1) * 0.76
+  if width <= 0 or height <= 0 then
+    return
+  end
+
+  local x, y = (x1 + x2 - width) * 0.5, (y1 + y2 - height) * 0.5
+  if self.menuHeaderGlyph == nil then
+    local filename = Utils.getFilename(ContractorModSettingsFrame.MENU_ICON_FILENAME, cmModDirectory)
+    self.menuHeaderGlyph = Overlay.new(filename, x, y, width, height)
+    self.menuHeaderGlyph:setColor(0.10, 0.13, 0.06, 1)
+  end
+
+  self.menuHeaderGlyph:setDimension(width, height)
+  self.menuHeaderGlyph:setPosition(x, y)
+  self.menuHeaderGlyph:render()
+end
+
 function ContractorModSettingsFrame:onGuiSetupFinished()
   ContractorModSettingsFrame:superClass().onGuiSetupFinished(self)
-  if self.headerIcon ~= nil and cmModDirectory ~= nil then
-    self.headerIcon:setImageFilename(Utils.getFilename(ContractorModSettingsFrame.MENU_ICON_FILENAME, cmModDirectory))
-  end
   if self.headerRowTemplate ~= nil then
     self.headerRowTemplate:setVisible(false)
   end
