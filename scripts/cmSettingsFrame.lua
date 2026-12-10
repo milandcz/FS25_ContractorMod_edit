@@ -7,7 +7,7 @@ ContractorModSettingsFrame._mt = Class(ContractorModSettingsFrame, TabbedMenuFra
 ContractorModSettingsFrame.PAGE_NAME = "contractorModSettingsFrame"
 -- Use a monochrome glyph in the pause menu; keep the mod's cover art separate.
 ContractorModSettingsFrame.MENU_ICON_FILENAME = "gui/contractorMenuIcon.dds"
-ContractorModSettingsFrame.MENU_ICON_SIZE = 64
+ContractorModSettingsFrame.MENU_ICON_SIZE = 256
 
 function ContractorModSettingsFrame.new()
   local self = ContractorModSettingsFrame:superClass().new(nil, ContractorModSettingsFrame._mt)

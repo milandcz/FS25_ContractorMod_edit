@@ -93,7 +93,8 @@
     <GuiElement profile="fs25_menuContainer">
         <GuiElement profile="fs25_menuHeaderPanel">
             <Bitmap profile="fs25_menuHeaderIconBg">
-                <Bitmap id="headerIcon" profile="fs25_menuHeaderIcon" size="50px 50px"/>
+                <!-- Standalone texture: use full UVs instead of the stock atlas slice. -->
+                <Bitmap id="headerIcon" profile="baseReference" size="50px 50px" position="0px 0px" anchors="0.5 0.5 0.5 0.5" pivot="0.5 0.5" imageSize="256px 256px" imageUVs="0px 0px 256px 256px" imageColor="0.10 0.13 0.06 1"/>
             </Bitmap>
             <Text profile="fs25_menuHeaderTitle" text="$l10n_ContractorMod_SETTINGS_TITLE" size="500px 32px"/>
         </GuiElement>
