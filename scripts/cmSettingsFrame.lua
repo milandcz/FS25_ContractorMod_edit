@@ -465,7 +465,18 @@ function cmSettingsFrame.registerInGameMenuPage()
     end
     menu[frameFieldName] = resolved
     menu.pagingElement:removePageByElement(resolved)
-    local _, actualPosition = menu:registerPage(resolved, nil, function() return ContractorMod.workers ~= nil end)
+    -- Keep worker management next to the map without replacing the default opening tab.
+    local mapPage = menu.pageTypeControllers and menu.pageTypeControllers[InGameMenuMapFrame]
+    local position = math.min(2, #menu.pageFrames + 1)
+    if mapPage ~= nil then
+      for index, page in ipairs(menu.pageFrames) do
+        if page == mapPage then
+          position = index + 1
+          break
+        end
+      end
+    end
+    local _, actualPosition = menu:registerPage(resolved, position, function() return ContractorMod.workers ~= nil end)
     local iconFilename = Utils.getFilename(ContractorModSettingsFrame.MENU_ICON_FILENAME, cmModDirectory)
     local iconSize = ContractorModSettingsFrame.MENU_ICON_SIZE
     menu:addPageTab(resolved, iconFilename, GuiUtils.getUVs({ 0, 0, iconSize, iconSize }, { iconSize, iconSize }))
