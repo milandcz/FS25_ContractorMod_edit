@@ -1,8 +1,12 @@
 MY UPDATE
 -------------
-30-NOV-2026 - v0.4.0.0
+11-DEC-2026 - v0.4.0.0
 
-Wages (MZDY): all work is free - every AI wage charge (MoneyType.AI, covering the vanilla hired worker as well as work driven by CoursePlay/AutoDrive/FollowMe) is suppressed and AIJob costs are disabled. A monthly salary is paid to every worker except the player character #1, based on the contract type: short-term 1-3 months at 4 000/month, long-term 1-2 years (12-24 months) at 3 000/month, indefinite at 2 000/month (a month = environment daysPerPeriod days, salaries are paid on each month change, also after sleeping through several months). Hiring a worker now opens a dialog to choose the contract type and its length, with the monthly salary shown for each option. Firing a short/long-term worker early pays out the remaining months of the contract immediately; firing an indefinite worker starts a 2-month notice period (the worker keeps working and is paid until it ends, clicking fire again cancels the notice). The ContractorMod tab has a new Contract column (type, remaining/total months or remaining notice, salary) and the fire confirmation shows the payout/notice info. Contract data and the last paid month are stored in ContractorMod.xml in the savegame folder.
+New hiring dialog: Choose which worker to hire, their contract type, and the contract length.
+Monthly wages instead of AI worker fees: Short-term contracts (1–3 months) cost 4,000 per month, long-term contracts (1–2 years) cost 3,000, and permanent contracts cost 2,000. The player character does not receive a wage.
+Dismissal rules: If you end a fixed-term contract early, you pay the wages for the remaining months. Dismissing a permanent worker starts a two-month notice period. You can cancel the dismissal during that period.
+Contract overview: See each worker’s wage and how much time is left on their contract or notice period, if applicable.
+Menu: The ContractorMod tab has been moved, and the new icon appears on both the tab and the header.
 
 29-NOV-2026 - v0.3.0.0
 
